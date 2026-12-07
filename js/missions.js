@@ -60,14 +60,16 @@ function ficheMissionHtml(f){
   if(retenir.length) h += '<p><strong>En résumé, je retiens :</strong></p><ul>' + retenir.map(r => '<li>✓ ' + e(r) + '</li>').join('') + '</ul>';
   return h + '</div>';
 }
-// Ressource d'une mission : sa fiche propre (si elle en a une), puis celle de la compétence
+// Ressource d'une mission : sa fiche propre (si elle en a une), puis celle de la compétence.
+// fiche.rappel === false : la fiche de la mission suffit, sans rappel de la fiche de compétence
+// (07/12/2026 : M115/M116, dont le sujet n'est pas celui de la fiche C1.1).
 function getResMission(m){
   if(!m) return null;
   const base = getRes(m.comp, m.palier);
   const f = m.fiche;
   if(!f || !String(f.titre || '').trim()) return base;
   let c = ficheMissionHtml(f);
-  if(base) c += '<div class="res-section"><p><strong>📗 Rappel de la compétence — ' + base.t + '</strong></p></div>' + base.c;
+  if(base && f.rappel !== false) c += '<div class="res-section"><p><strong>📗 Rappel de la compétence — ' + base.t + '</strong></p></div>' + base.c;
   return { t: f.titre, c: c };
 }
 
