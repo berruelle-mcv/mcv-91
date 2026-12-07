@@ -301,44 +301,6 @@ Nina Chevalier consulte le site de Sportélia chaque lundi matin. Elle note les 
 <li><strong>Panier moyen</strong> — chiffre d'affaires ÷ nombre de ventes (tickets de caisse ou commandes). Exemple : 9 000 € pour 60 ventes → 150 €. On le calcule séparément pour les particuliers (B2C) et les professionnels (B2B), car leurs achats n'ont pas la même taille.</li>
 </ul>
 </div>
-<div class="res-section">
-<div class="res-section-label">🏬 Les formes de commerce — d'où viennent les produits, où et par qui ils sont vendus</div>
-<p><strong>1. Le circuit de distribution</strong> — c'est le chemin d'un produit du fabricant jusqu'au client. Pour le reconnaître, compte les intermédiaires entre les deux :</p>
-<ul>
-<li><strong>Circuit direct</strong> — aucun intermédiaire : le fabricant vend lui-même au client.</li>
-<li><strong>Circuit court</strong> — un seul intermédiaire : le détaillant, qui achète au fabricant et vend au client.</li>
-<li><strong>Circuit long</strong> — deux intermédiaires ou plus : le grossiste, puis le détaillant. Le grossiste achète en grande quantité aux fabricants et revend aux magasins, jamais aux particuliers.</li>
-</ul>
-<p><strong>2. Les lieux de vente</strong></p>
-<ul>
-<li><strong>Commerce sédentaire</strong> — un magasin fixe, ouvert toute l'année.</li>
-<li><strong>Commerce non sédentaire</strong> — un stand sur un marché, une foire ou un salon.</li>
-<li><strong>Vente à distance</strong> — le client commande sans se déplacer (site internet, téléphone, catalogue).</li>
-<li><strong>Vente à domicile</strong> — le vendeur se rend chez le client pour lui présenter les produits.</li>
-</ul>
-<p><strong>3. Les formats de magasins</strong></p>
-<ul>
-<li><strong>Magasin de proximité (supérette)</strong> — de 120 à 400 m², en centre-ville ou dans un quartier.</li>
-<li><strong>Supermarché</strong> — de 400 à 2 500 m².</li>
-<li><strong>Hypermarché</strong> — plus de 2 500 m², avec un très large choix de produits.</li>
-<li><strong>Maxidiscompte</strong> — peu de références, présentées simplement, à prix très bas.</li>
-<li><strong>Grande surface spécialisée</strong> — un seul domaine (sport, bricolage, meuble…) avec un large choix : c'est le cas de LABORO.</li>
-<li><strong>Grand magasin</strong> — en centre-ville, sur plusieurs étages, avec de nombreux rayons (mode, beauté, maison…).</li>
-</ul>
-<p><strong>4. Les formes d'organisation</strong> — qui possède le magasin, et qui décide ?</p>
-<ul>
-<li><strong>Commerce indépendant isolé</strong> — le commerçant est propriétaire de son magasin et décide seul, sans appartenir à aucun réseau.</li>
-<li><strong>Commerce associé</strong> — des commerçants indépendants restent propriétaires de leur magasin mais travaillent avec un réseau :
-<ul>
-<li><strong>groupement ou coopérative</strong> : ils s'unissent pour acheter ensemble, moins cher, et partagent souvent une enseigne commune ;</li>
-<li><strong>franchise</strong> : le franchiseur apporte son enseigne et son savoir-faire ; le franchisé, propriétaire de son magasin, paie un droit d'entrée puis une redevance.</li>
-</ul></li>
-<li><strong>Commerce intégré</strong> — les magasins (les succursales) appartiennent à l'enseigne ; leurs responsables sont salariés et les décisions sont prises au siège.</li>
-</ul>
-<div class="res-ex"><div class="res-ex-l">La méthode — trouver l'indice</div>
-Pour classer un commerce, cherche dans le document la phrase qui répond à ces questions : qui est propriétaire du magasin ? Le responsable est-il salarié ? Le commerçant paie-t-il une redevance à un réseau ? Achète-t-il avec d'autres commerçants ? Recopie cette phrase : c'est ta justification.
-</div>
-</div>
 <div class="res-retenir">
 <div class="res-retenir-l">À retenir</div>
 <ul>
