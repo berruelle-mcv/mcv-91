@@ -1104,6 +1104,26 @@ Object.assign(EXERCICES_MISSIONS, {
     ["Le chiffre d'affaires de la semaine divisé par le nombre de commandes donne 52 €.", 1, "CA ÷ nombre de commandes = panier moyen."]
   ] },
 
+"M115": { type: "tri", titre: "Direct, court ou long ?", consigne: "D'autres commerces, d'autres produits : compte les intermédiaires entre le fabricant et le client.",
+  categories: ["Circuit direct", "Circuit court", "Circuit long"],
+  items: [
+    ["Un maraîcher vend lui-même ses légumes sur le marché.", 0, "Aucun intermédiaire : celui qui produit vend au client."],
+    ["Une librairie commande ses livres directement à l'éditeur, puis les vend à ses clients.", 1, "Un seul intermédiaire, la librairie : circuit court."],
+    ["Une épicerie achète ses boissons chez un grossiste, qui les achète aux usines.", 2, "Deux intermédiaires, le grossiste puis l'épicerie : circuit long."],
+    ["Un potier vend les bols qu'il fabrique dans son propre atelier.", 0, "Aucun intermédiaire : circuit direct."],
+    ["Un fleuriste achète ses fleurs chez un grossiste, qui les achète aux producteurs.", 2, "Grossiste puis fleuriste : deux intermédiaires, circuit long."]
+  ] },
+
+"M116": { type: "tri", titre: "Isolé, associé ou intégré ?", consigne: "D'autres commerces, hors du sport : qui possède le magasin, et qui décide ?",
+  categories: ["Indépendant isolé", "Commerce associé", "Commerce intégré"],
+  items: [
+    ["Une libraire a ouvert sa boutique seule ; elle choisit ses livres et n'appartient à aucun réseau.", 0, "Propriétaire, seule, sans réseau : indépendant isolé."],
+    ["Un boulanger, propriétaire de sa boulangerie, paie chaque mois une redevance pour utiliser le nom et les recettes d'une enseigne.", 1, "Propriétaire + redevance à une enseigne : franchise, donc commerce associé."],
+    ["Un pharmacien, propriétaire de sa pharmacie, achète ses produits avec d'autres pharmaciens grâce à une coopérative.", 1, "Propriétaire qui achète en commun : groupement, donc commerce associé."],
+    ["La responsable d'un magasin de chaussures est salariée ; le siège de l'enseigne choisit les produits.", 2, "Responsable salariée, décisions au siège : succursale, donc commerce intégré."],
+    ["Un coiffeur a créé son salon avec ses économies et ne verse rien à aucun réseau.", 0, "Propriétaire, sans réseau : indépendant isolé."]
+  ] },
+
 "M108": { type: "cartes", titre: "Diagnostiquer un rayon", cartes: [
     ["Un produit sans aucune vente : questions à se poser ?", "Est-il visible, au bon prix, au bon endroit, et connu des vendeurs ?"],
     ["Écart à l'objectif en % ?", "(Réalisé − objectif) ÷ objectif × 100."],

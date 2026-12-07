@@ -1268,6 +1268,24 @@ Object.assign(SAYNETES_MISSIONS, {
     "fin|À toi : lis le tableau de bord et vérifie les chiffres du site."
   ] },
 
+"M115": { titre: "Une page pour le livret d'accueil", decor: "bureau", a: P_ROMAIN, b: P_TOI,
+  lignes: [
+    "n|Bureau du showroom d'Évry-Courcouronnes.",
+    "a|Je prépare le livret d'accueil des nouveaux stagiaires de LABORO.",
+    "a|Je te confie une page : comment nos produits arrivent jusqu'au client, et où nous les vendons.",
+    "a|Ces mots sont peut-être nouveaux pour toi : le dossier contient un mémo pour t'aider.",
+    "fin|À toi : suis le chemin de nos produits et rédige la page du livret."
+  ] },
+
+"M116": { titre: "Le tableau de veille à compléter", decor: "bureau", a: P_ROMAIN, b: P_TOI,
+  lignes: [
+    "n|Bureau du showroom d'Évry-Courcouronnes.",
+    "a|Dans notre tableau de veille, on connaît les prix de nos concurrents.",
+    "a|Mais on ne sait pas comment ils sont organisés : qui possède le magasin, et qui décide.",
+    "a|Complète le tableau. Ces notions sont peut-être nouvelles pour toi : le dossier contient un mémo.",
+    "fin|À toi : découvre comment nos concurrents sont organisés et complète le tableau de veille."
+  ] },
+
 "M108": { titre: "Le bilan d'avril du rayon chaussures", decor: "showroom", a: P_ROMAIN, b: P_TOI,
   lignes: [
     "n|Rayon chaussures. Romain tient le bilan d'avril.",

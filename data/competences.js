@@ -293,13 +293,51 @@ Nina Chevalier consulte le site de Sportélia chaque lundi matin. Elle note les 
 <div class="res-section">
 <div class="res-section-label">📘 Les notions à connaître</div>
 <ul>
-<li><strong>Types de concurrents</strong> — magasin indépendant (un seul point de vente, un propriétaire), grande enseigne (chaîne nationale avec de nombreux magasins et des prix d'achat bas), <em>pure player</em> (vend uniquement en ligne, sans magasin), service B2B d'une enseigne (vend aux clubs et aux entreprises). Chacun a des forces et des faiblesses différentes face à LABORO.</li>
+<li><strong>Types de concurrents</strong> — magasin indépendant (un propriétaire qui décide seul, sans appartenir à un réseau), grande enseigne (chaîne nationale avec de nombreux magasins et des prix d'achat bas), <em>pure player</em> (vend uniquement en ligne, sans magasin), service B2B d'une enseigne (vend aux clubs et aux entreprises). Chacun a des forces et des faiblesses différentes face à LABORO.</li>
 <li><strong>Chiffre d'affaires (CA)</strong> — montant total des ventes sur une période (mois, trimestre = 3 mois : T1 de janvier à mars, T2 d'avril à juin…). CA = prix de vente × quantités vendues. Précise toujours s'il est en HT ou en TTC.</li>
 <li><strong>Écart à l'objectif et taux de réalisation</strong> — écart = réalisé − objectif ; écart en % = écart ÷ objectif × 100 ; taux de réalisation = réalisé ÷ objectif × 100. Exemple : objectif 200 000 €, réalisé 230 000 € → écart +30 000 €, soit +15 % ; objectif réalisé à 115 %.</li>
 <li><strong>Taux d'évolution</strong> — (valeur d'arrivée − valeur de départ) ÷ valeur de départ × 100. Exemple : 60 paires vendues puis 72 → (72 − 60) ÷ 60 × 100 = +20 %. Un résultat négatif indique une baisse.</li>
 <li><strong>Part d'un rayon dans le CA</strong> — CA du rayon ÷ CA total × 100. Exemple : 45 000 € sur 300 000 € → 15 %. La somme des parts de tous les rayons fait 100 %.</li>
 <li><strong>Panier moyen</strong> — chiffre d'affaires ÷ nombre de ventes (tickets de caisse ou commandes). Exemple : 9 000 € pour 60 ventes → 150 €. On le calcule séparément pour les particuliers (B2C) et les professionnels (B2B), car leurs achats n'ont pas la même taille.</li>
 </ul>
+</div>
+<div class="res-section">
+<div class="res-section-label">🏬 Les formes de commerce — d'où viennent les produits, où et par qui ils sont vendus</div>
+<p><strong>1. Le circuit de distribution</strong> — c'est le chemin d'un produit du fabricant jusqu'au client. Pour le reconnaître, compte les intermédiaires entre les deux :</p>
+<ul>
+<li><strong>Circuit direct</strong> — aucun intermédiaire : le fabricant vend lui-même au client.</li>
+<li><strong>Circuit court</strong> — un seul intermédiaire : le détaillant, qui achète au fabricant et vend au client.</li>
+<li><strong>Circuit long</strong> — deux intermédiaires ou plus : le grossiste, puis le détaillant. Le grossiste achète en grande quantité aux fabricants et revend aux magasins, jamais aux particuliers.</li>
+</ul>
+<p><strong>2. Les lieux de vente</strong></p>
+<ul>
+<li><strong>Commerce sédentaire</strong> — un magasin fixe, ouvert toute l'année.</li>
+<li><strong>Commerce non sédentaire</strong> — un stand sur un marché, une foire ou un salon.</li>
+<li><strong>Vente à distance</strong> — le client commande sans se déplacer (site internet, téléphone, catalogue).</li>
+<li><strong>Vente à domicile</strong> — le vendeur se rend chez le client pour lui présenter les produits.</li>
+</ul>
+<p><strong>3. Les formats de magasins</strong></p>
+<ul>
+<li><strong>Magasin de proximité (supérette)</strong> — de 120 à 400 m², en centre-ville ou dans un quartier.</li>
+<li><strong>Supermarché</strong> — de 400 à 2 500 m².</li>
+<li><strong>Hypermarché</strong> — plus de 2 500 m², avec un très large choix de produits.</li>
+<li><strong>Maxidiscompte</strong> — peu de références, présentées simplement, à prix très bas.</li>
+<li><strong>Grande surface spécialisée</strong> — un seul domaine (sport, bricolage, meuble…) avec un large choix : c'est le cas de LABORO.</li>
+<li><strong>Grand magasin</strong> — en centre-ville, sur plusieurs étages, avec de nombreux rayons (mode, beauté, maison…).</li>
+</ul>
+<p><strong>4. Les formes d'organisation</strong> — qui possède le magasin, et qui décide ?</p>
+<ul>
+<li><strong>Commerce indépendant isolé</strong> — le commerçant est propriétaire de son magasin et décide seul, sans appartenir à aucun réseau.</li>
+<li><strong>Commerce associé</strong> — des commerçants indépendants restent propriétaires de leur magasin mais travaillent avec un réseau :
+<ul>
+<li><strong>groupement ou coopérative</strong> : ils s'unissent pour acheter ensemble, moins cher, et partagent souvent une enseigne commune ;</li>
+<li><strong>franchise</strong> : le franchiseur apporte son enseigne et son savoir-faire ; le franchisé, propriétaire de son magasin, paie un droit d'entrée puis une redevance.</li>
+</ul></li>
+<li><strong>Commerce intégré</strong> — les magasins (les succursales) appartiennent à l'enseigne ; leurs responsables sont salariés et les décisions sont prises au siège.</li>
+</ul>
+<div class="res-ex"><div class="res-ex-l">La méthode — trouver l'indice</div>
+Pour classer un commerce, cherche dans le document la phrase qui répond à ces questions : qui est propriétaire du magasin ? Le responsable est-il salarié ? Le commerçant paie-t-il une redevance à un réseau ? Achète-t-il avec d'autres commerçants ? Recopie cette phrase : c'est ta justification.
+</div>
 </div>
 <div class="res-retenir">
 <div class="res-retenir-l">À retenir</div>
