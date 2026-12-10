@@ -20,8 +20,10 @@
 //
 //   Ce qui est propre à un univers (équipe, enseigne, objectifs chiffrés,
 //   reconnaissance des modèles du catalogue) se règle dans la constante
-//   ANIM_UNIVERS du même fichier de données. Sans ANIM_UNIVERS, le moteur
-//   garde les réglages de LABORO Sport & Outdoor (comportement du 12/10).
+//   ANIM_UNIVERS du même fichier de données. Sans réglage, le moteur reste
+//   neutre : pas d'équipe, pas d'objectif chiffré, enseigne « LABORO »
+//   (le contenu de LABORO Sport & Outdoor est dans son propre fichier
+//   de données depuis le 10/12/2026).
 //
 //   Types de blocs :
 //     saynete  : petite scène jouée (personnages, sous-titres, voix) —
@@ -162,8 +164,11 @@
   // ─────────────────────────────────────────────
   function enseigne(){
     var e = U().enseigne || {};
-    return { nom: e.nom || "LABORO", sous: e.sous || "SPORT & OUTDOOR · ÉVRY", lieu: e.lieu || "LABORO · ÉVRY",
-      fond: e.fond || "#0A2540", accent: e.accent || "#185FA5", logo: U().logo || "LABORO" };
+    // panneau : enseigne en panneau coloré dans le décor « bureau » (par défaut
+    // dès que l'univers définit son enseigne ; panneau:false = texte simple)
+    return { nom: e.nom || "LABORO", sous: e.sous || "", lieu: e.lieu || e.nom || "LABORO",
+      fond: e.fond || "#0A2540", accent: e.accent || "#185FA5", logo: U().logo || "LABORO",
+      panneau: !!U().enseigne && e.panneau !== false };
   }
   function svgPerso(x, p, id, decor){
     var f = p.sexe === "f";
@@ -206,7 +211,7 @@
   }
   function svgDecor(decor, b){
     var ens = enseigne();
-    var enseigneSport = '<text x="220" y="28" font-size="13" font-weight="800" fill="#0A2540" font-family="system-ui,sans-serif" text-anchor="middle">' + esc(ens.nom) + '</text>'
+    var enseigneTexte = '<text x="220" y="28" font-size="13" font-weight="800" fill="#0A2540" font-family="system-ui,sans-serif" text-anchor="middle">' + esc(ens.nom) + '</text>'
       + '<text x="220" y="41" font-size="7" fill="#4A6FA5" font-family="system-ui,sans-serif" text-anchor="middle" letter-spacing="1">' + esc(ens.sous) + '</text>';
     var sous = b && b.enseigne;
     if(decor === "telephone"){
@@ -220,7 +225,7 @@
     if(decor === "bureau"){
       return '<rect width="440" height="200" fill="#EEF2F7"/><rect y="152" width="440" height="48" fill="#D6DFEA"/>'
         + '<rect x="186" y="118" width="68" height="34" rx="3" fill="#B98A57"/><rect x="200" y="98" width="40" height="22" rx="2" fill="#0A2540"/><rect x="203" y="101" width="34" height="16" fill="#63B3ED"/>'
-        + (U().enseigne ? svgEnseigne(sous) : enseigneSport);
+        + (ens.panneau ? svgEnseigne(sous) : enseigneTexte);
     }
     if(decor === "club"){
       return '<rect width="440" height="200" fill="#E8F3EC"/><rect y="148" width="440" height="52" fill="#9FCFAE"/>'
@@ -274,7 +279,7 @@
       + '<g fill="#185FA5" opacity=".7"><rect x="20" y="30" width="16" height="14" rx="3"/><rect x="44" y="33" width="14" height="11" rx="3"/><rect x="60" y="70" width="18" height="14" rx="3"/><rect x="24" y="110" width="22" height="14" rx="3"/></g>'
       + '<g fill="#B9C9DD"><rect x="356" y="44" width="70" height="5" rx="2"/><rect x="356" y="84" width="70" height="5" rx="2"/></g>'
       + '<g fill="#D97706" opacity=".6"><rect x="364" y="30" width="18" height="14" rx="3"/><rect x="396" y="72" width="20" height="12" rx="3"/></g>'
-      + enseigneSport;
+      + enseigneTexte;
   }
   function blocSaynete(b){
     var racine = el("div", "ma-bloc ma-film");
@@ -501,7 +506,7 @@
   //  chiffres, la calculatrice pose le calcul avec ces chiffres et remplace chaque
   //  résultat par « ? » — elle ne fait jamais à sa place le calcul de sa mission.
   //  Les objectifs propres à l'univers se règlent dans ANIM_UNIVERS.objectifs
-  //  (sans réglage : objectifs de LABORO Sport & Outdoor). Mettre un objectif
+  //  (sans réglage : aucune comparaison à un objectif). Mettre un objectif
   //  à null pour ne pas afficher de comparaison.
   // ─────────────────────────────────────────────
   function fmt(n, d){
@@ -510,10 +515,9 @@
     return (Math.round(n * f) / f).toLocaleString("fr-FR");
   }
   function euros(n){ return fmt(n, 2) + " €"; }
-  var OBJ_DEFAUT = { nom: "LABORO", nps: 20, satisfaction: 80, retention: 60, attrition: 20 };
   function objectif(cle){
     var o = U().objectifs;
-    if(!o) return { v: OBJ_DEFAUT[cle], nom: OBJ_DEFAUT.nom };
+    if(!o) return { v: null, nom: "" };
     return { v: (cle in o) ? o[cle] : null, nom: o.nom || "" };
   }
   var JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
@@ -569,7 +573,7 @@
         + "Coût par contact = " + euros(v[2]) + " ÷ " + fmt(v[0], 0) + " = " + TROU + " · Coût par demande attendue = " + euros(v[2]) + " ÷ résultat attendu = " + TROU + "<br>"
         + "<span class='ma-intro'>C'est une estimation, pas une garantie.</span>";
     },
-    // Calculatrices de LABORO Sport & Outdoor (ajoutées le 13/10/2026)
+    // Calculatrices ajoutées le 13/10/2026 (missions de LABORO Sport & Outdoor)
     satisfaction: function(v){
       var t = v[0] + v[1] + v[2]; if(!t) return "Saisis au moins une réponse.";
       return "Total des répondants = " + v[0] + " + " + v[1] + " + " + v[2] + " = " + TROU + "<br>"
@@ -1019,18 +1023,9 @@
   //  ANIM_UNIVERS.expediteur = { par_defaut: "Nom complet", strict: true }
   //    strict : un membre n'est l'expéditeur que s'il est sujet d'une demande
   //    (« Karim te demande… », « Michel souhaite… »), pas s'il est seulement cité.
-  var EQUIPE_DEFAUT = [
-    ["Romain Sauzet", "Responsable Showroom & Commercial", "#185FA5", "h"],
-    ["Nina Chevalier", "Responsable commerciale B2B", "#7B2D42", "f"],
-    ["Marco Pellini", "Responsable Satisfaction Client", "#0F766E", "h"],
-    ["Pascal Berruelle", "PDG de LABORO", "#0A2540", "h"],
-    ["Thomas Moreau", "Conseiller de vente", "#2D5282", "h"],
-    ["Yannick Perrot", "Responsable des achats", "#6B4E16", "h"]
-  ];
   function equipe(){
     var e = U().equipe;
-    if(!e || !e.length) return EQUIPE_DEFAUT.map(function(p){ return { nom: p[0], poste: p[1], couleur: p[2], ton: p[3] }; });
-    return e;
+    return (e && e.length) ? e : [];
   }
   // Demande adressée directement à l'élève (« Karim te demande… ») : prioritaire,
   // y compris par un pronom (« Il te demande… » = la dernière personne de l'équipe citée) ;
