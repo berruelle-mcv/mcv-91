@@ -64,21 +64,8 @@ async function renderMDJEleve(){
 }
 
 // ═══ ACTUALITÉS DE L'ENTREPRISE ═══
-// Propres à chaque univers : LABORO_CONFIG.actus (data/univers.js). Liste ci-dessous = repli.
-const ACTUS_LABORO=(getCfg().actus && getCfg().actus.length) ? getCfg().actus : [
-  {date:'Lun',icon:'📦',titre:'Réception commande',txt:'50 ballons de football LABORO T5 et 30 chasubles LABORO Pro reçus en entrepôt. Mise en rayon prévue demain.'},
-  {date:'Lun',icon:'📞',titre:'Prospect à rappeler',txt:'M. Dubois (CSE Renault Évry) a demandé un devis pour 20 maillots personnalisés. Romain Sauzet prend en charge.'},
-  {date:'Mar',icon:'🎯',titre:'Objectif semaine',txt:'Objectif : 8 500 € de CA cette semaine. À J+1 : 3 240 € réalisés. Bonne dynamique sur le rayon chaussures.'},
-  {date:'Mar',icon:'⚠️',titre:'Stock critique',txt:'Chaussures running LABORO EasyRun taille 42 : 2 unités restantes. Commande fournisseur en cours — délai 5 jours.'},
-  {date:'Mer',icon:'🤝',titre:'Visite client B2B',txt:'Isabelle Faure (CSE PSA Stellantis) visite le showroom à 14h. Préparer la salle de réunion et le catalogue B2B.'},
-  {date:'Mer',icon:'📊',titre:'Bilan mi-semaine',txt:'4 réclamations traitées, taux de satisfaction 94%. Bravo a tous !'},
-  {date:'Jeu',icon:'🚀',titre:'Nouvelle collection',txt:'Arrivée de la collection été : shorts 2en1, t-shirts techniques et coupe-vents légers. Étiquetage en cours.'},
-  {date:'Jeu',icon:'📱',titre:'Avis Google',txt:'3 nouveaux avis cette semaine : 2 × 5 étoiles, 1 × 3 étoiles. Sophie Blanc gère les réponses.'},
-  {date:'Ven',icon:'🏆',titre:'Résultats semaine',txt:'CA semaine : 9 120 € — objectif dépassé ! Top vendeur : Marco Pellini avec 2 340 € de ventes perso.'},
-  {date:'Ven',icon:'📅',titre:'Planning semaine prochaine',txt:'Réunion équipe lundi 9h. Formation e-commerce mercredi. Inventaire partiel vendredi après-midi.'},
-  {date:'Sam',icon:'🎉',titre:'Soirée fidélisation',txt:'La soirée clients du mois dernier a généré 4 200 € de commandes. 18 clients présents, 12 ont repassé commande.'},
-  {date:'Sam',icon:'💡',titre:'Idée du moment',txt:'Nina Chevalier propose un pack rentrée sportive : basket + t-shirt + gourde. Réflexion en cours.'},
-];
+// Propres à chaque univers : LABORO_CONFIG.actus (data/univers.js). Sans actualités : rien n'est affiché.
+const ACTUS_LABORO=(getCfg().actus && getCfg().actus.length) ? getCfg().actus : [];
 
 function getActusDuJour(){
   const jours=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
@@ -116,81 +103,8 @@ function setAccentColor(classe){
 
 // ═══ FICHE DE POSTE & ORGANIGRAMME ═══
 
-// Postes et organigramme : propres à chaque univers (LABORO_CONFIG.postes). Repli ci-dessous.
-const POSTES = (getCfg().postes && Object.keys(getCfg().postes).length) ? getCfg().postes : {
-  '2NDE': {
-    titre: 'Stagiaire découverte des métiers commerciaux',
-    dept: 'Découverte — Showroom & Prospection B2B',
-    manager: {nom:'Romain Sauzet', role:'Responsable Showroom & Commercial', couleur:'#6B4FA0', initiales:'RS'},
-    pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
-    autre_dir: {nom:'Nina Chevalier', role:'Commerciale B2B — Prospection', couleur:'#0891B2', initiales:'NC'},
-    autre_dir2: {nom:'Marco Pellini', role:'Responsable Satisfaction Client', couleur:'#1D9E75', initiales:'MP'},
-    pairs: ['Léo Girard','Manon Lefèvre'],
-    missions_principales: [
-      "Découvrir les métiers de la vente et de la relation client en showroom",
-      "Observer les techniques d'accueil et de prospection B2B",
-      "Participer aux tâches simples du quotidien commercial",
-      "Se familiariser avec les outils LABORO (LABORO Connect, catalogue)",
-      "Construire son projet d'orientation entre les options AGEC et PVOC",
-    ],
-    competences_cles: [
-      "Posture professionnelle de base (ponctualité, tenue, communication)",
-      "Techniques d'accueil et d'écoute active",
-      "Repérage des différents métiers de l'entreprise",
-      "Utilisation simple des outils numériques LABORO",
-      "Travail en équipe et respect des consignes",
-    ],
-    conditions: "Stage d'observation et de découverte · Showroom Évry-Courcouronnes (91) · Rattaché(e) à Romain Sauzet"
-  },
-  'AGEC': {
-    titre: 'Conseiller(ère) de vente',
-    dept: 'Showroom & E-commerce',
-    manager: {nom:'Romain Sauzet', role:'Responsable Showroom & Commercial', couleur:'#6B4FA0', initiales:'RS'},
-    pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
-    autre_dir: {nom:'Nina Chevalier', role:'Commerciale B2B — Prospection', couleur:'#0891B2', initiales:'NC'},
-    autre_dir2: {nom:'Marco Pellini', role:'Responsable Satisfaction Client', couleur:'#1D9E75', initiales:'MP'},
-    pairs: ['Alex Moreau','Jade Fontaine'],
-    missions_principales: [
-      "Accueillir et conseiller les clients au showroom d'Évry",
-      "Assurer les ventes en ligne sur laboro-sport.fr",
-      "Gérer et optimiser l'espace commercial (merchandising, stocks)",
-      "Participer aux opérations commerciales et animations",
-      "Contribuer à la fidélisation de la clientèle",
-    ],
-    competences_cles: [
-      "Maîtrise des techniques de vente et de découverte des besoins",
-      "Gestion des stocks et approvisionnements",
-      "Merchandising et implantation des produits",
-      "Utilisation des outils digitaux (site e-commerce, réseaux sociaux)",
-      "Traitement des réclamations et suivi SAV",
-    ],
-    conditions: "CDI · Temps plein · Showroom Évry-Courcouronnes (91) · Rattaché(e) à Romain Sauzet"
-  },
-  'PVOC': {
-    titre: 'Commercial(e) terrain',
-    dept: 'Prospection & Vente B2B',
-    manager: {nom:'Nina Chevalier', role:'Responsable Commercial B2B', couleur:'#0891B2', initiales:'NC'},
-    pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
-    autre_dir: {nom:'Romain Sauzet', role:'Responsable Showroom & Commercial', couleur:'#6B4FA0', initiales:'RS'},
-    autre_dir2: {nom:'Marco Pellini', role:'Responsable Satisfaction Client', couleur:'#1D9E75', initiales:'MP'},
-    pairs: ['Théo Vasseur','Camille Dumas'],
-    missions_principales: [
-      "Prospecter et développer un portefeuille de clients professionnels (CSE, clubs, mairies)",
-      "Conduire des entretiens de vente en face-à-face et par téléphone",
-      "Élaborer et suivre les devis et propositions commerciales",
-      "Fidéliser les clients existants et détecter de nouvelles opportunités",
-      "Alimenter et mettre à jour LABORO Connect",
-    ],
-    competences_cles: [
-      "Techniques de prospection multicanale (phoning, e-mailing, LinkedIn)",
-      "Négociation et traitement des objections",
-      "Élaboration de propositions commerciales",
-      "Gestion du portefeuille clients et suivi des relances",
-      "Reporting et analyse des performances commerciales",
-    ],
-    conditions: "CDI · Terrain + télétravail · Secteur Essonne (91) · Véhicule fourni · Rattaché(e) à Nina Chevalier"
-  }
-};
+// Postes et organigramme : propres à chaque univers (LABORO_CONFIG.postes). Sans postes : rien n'est affiché.
+const POSTES = (getCfg().postes && Object.keys(getCfg().postes).length) ? getCfg().postes : {};
 
 function getPosteKey(){
   const cls = (CU && CU.classe) || '';
@@ -567,29 +481,16 @@ function renderActus(){
     ? {icon:'💪', titre:'Bonne lancée !', texte:'Tu as complété '+done.length+' mission(s). Chaque mission validée fait progresser tes compétences CCF.', color:'var(--th-fond)', border:'var(--th-second)'}
     : {icon:'⭐', titre:'Progression solide', texte:done.length+' missions complétées. Ton dossier CCF se construit automatiquement. Vise le niveau Professionnel compétent !', color:'#EDE9FE', border:'#7B2FBE'};
 
-  // Agenda mensuel (un message par mois, janvier -> décembre) : LABORO_CONFIG.agenda, sinon repli
-  const agendas = (getCfg().agenda && getCfg().agenda.length === 12) ? getCfg().agenda : [
-    'Inventaire annuel du showroom cette semaine.',
-    'Salon ISPO Munich — LABORO y participe.',
-    'Operation Printemps — -15% sur les chaussures trail.',
-    'Semaine du sport scolaire — LABORO partenaire.',
-    'Collections ete Running et Fitness disponibles.',
-    'Forum associations sportives de l Essonne.',
-    'Bilan semestriel LABORO — resultats communiques.',
-    'Rentree sportive — promotions clubs en cours.',
-    'Rentree scolaire — LABORO equipe les lycees pro.',
-    'Salon Mondial du Sport Paris — octobre.',
-    'Black Friday LABORO — -20% sur tout le catalogue.',
-    'Cadeaux entreprise et CSE — commandes ouvertes.'
-  ];
+  // Agenda mensuel (un message par mois, janvier -> décembre) : LABORO_CONFIG.agenda, sinon pas d'agenda
+  const agendas = (getCfg().agenda && getCfg().agenda.length === 12) ? getCfg().agenda : null;
 
   const items = [persoMsg].concat(
     displayActus.slice(0,1).map(function(a){
       return {icon:a.icon, titre:a.titre, texte:a.txt, color:'#F8FAFF', border:'#CBD5E0'};
     })
-  ).concat([
-    {icon:'📅', titre:'Agenda LABORO', texte:agendas[month], color:'var(--th-fond2)', border:'var(--th-second)'}
-  ]);
+  ).concat(agendas ? [
+    {icon:'📅', titre:'Agenda '+getNomCourt(), texte:agendas[month], color:'var(--th-fond2)', border:'var(--th-second)'}
+  ] : []);
 
   el.innerHTML = items.map(function(a){
     return '<div style="background:'+a.color+';border-left:3px solid '+a.border+';border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start">'

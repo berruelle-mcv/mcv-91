@@ -64,7 +64,7 @@ var COMPO = (function(){
       {k:'corps', l:'Message', type:'texte', ph:'Écris ton SMS…', compteur:'sms'}]},
     reseau: {nom:'Publication', marque:'[PUBLICATION RÉSEAU SOCIAL]', champs:[
       {k:'reseau', l:'Réseau', type:'choix', options:['Facebook','Instagram','LinkedIn']},
-      {k:'visuel', l:'Visuel (décris l\'image ou la vidéo)', type:'texte', ph:'Ex. : photo du showroom avec…', petit:true},
+      {k:'visuel', l:'Visuel (décris l\'image ou la vidéo)', type:'texte', ph:'Ex. : photo du magasin avec…', petit:true},
       {k:'corps', l:'Texte', type:'texte', ph:'Texte de la publication…'},
       {k:'hashtags', l:'Hashtags', type:'ligne', ph:'#exemple #exemple'}]},
     avis: {nom:'Réponse publique', marque:'[RÉPONSE PUBLIQUE]', champs:[
@@ -80,7 +80,7 @@ var COMPO = (function(){
       {k:'corps', l:'Ce que je dis', type:'texte', ph:'Bonjour Madame…', grand:true}]},
     lettre: {nom:'Lettre', marque:'[LETTRE]', champs:[
       {k:'a', l:'Destinataire', type:'texte', ph:'Nom\nAdresse', petit:true},
-      {k:'date', l:'Lieu et date', type:'ligne', ph:'Évry-Courcouronnes, le …'},
+      {k:'date', l:'Lieu et date', type:'ligne', ph:(getVille() || 'Ville') + ', le …'},
       {k:'objet', l:'Objet', type:'ligne', ph:'Objet de la lettre'},
       {k:'corps', l:'Lettre', type:'texte', ph:'Madame, Monsieur,\n\n…\n\nVeuillez agréer…', grand:true},
       {k:'signature', l:'Signature', type:'ligne', ph:'Prénom Nom, fonction'}]},

@@ -143,7 +143,7 @@ function estCompteTest(e){ return !!e && /(^|[._+@-])test/i.test(e.email || e.ma
 function sansComptesTest(liste){ return (liste || []).filter(function(e){ return !estCompteTest(e); }); }
 // ── Accès aux réglages de l'univers (data/univers.js, source unique)
 const getCfg = () => (typeof LABORO_CONFIG !== 'undefined' && LABORO_CONFIG) || {};
-const getNomEntreprise = () => (getCfg().entreprise || {}).nom || 'LABORO Sport & Outdoor';
+const getNomEntreprise = () => (getCfg().entreprise || {}).nom || 'LABORO';
 // Couleur réelle (#RRGGBB) d'une couleur de thème « var(--th-…) » : nécessaire quand
 // on lui ajoute une transparence en suffixe (ex. couleur + '22').
 function hexTheme(c){
@@ -154,14 +154,14 @@ function hexTheme(c){
 }
 // Nom court de l'entreprise dans les phrases : « chez Vasseur », « l'équipe LABORO »…
 const getNomCourt = () => (getCfg().entreprise || {}).nom_court || 'LABORO';
-const getVille = () => (getCfg().entreprise || {}).ville || 'Évry-Courcouronnes';
+const getVille = () => (getCfg().entreprise || {}).ville || '';
 const getResp = () => {
   const r = (getCfg().personnages || {}).responsable || {};
-  return { nom: (r.prenom||'Romain')+' '+(r.nom||'Sauzet'), poste: r.poste||'Resp. Commerce & Showroom' };
+  return { nom: ((r.prenom||'') + ' ' + (r.nom||'')).trim() || 'Ton responsable', poste: r.poste||'Responsable' };
 };
 const getTutrice = () => {
   const t = (getCfg().personnages || {}).tutrice || {};
-  return { nom: (t.prenom||'Nina')+' '+(t.nom||'Chevalier'), poste: t.poste||'Commerciale B2B' };
+  return { nom: ((t.prenom||'') + ' ' + (t.nom||'')).trim() || 'Ta tutrice', poste: t.poste||'Tutrice' };
 };
 
 const gS=()=>{try{return JSON.parse(localStorage.getItem('laboro_s')||'{}')}catch{return{}}};

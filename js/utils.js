@@ -1,5 +1,5 @@
 // ================================================
-//   LABORO Sport & Outdoor — Utilitaires
+//   LABORO — Moteur commun : utilitaires
 //   Fonctions utilitaires globales
 //   Version 1.0 — Architecture modulaire
 // ================================================

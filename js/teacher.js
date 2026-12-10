@@ -1,5 +1,5 @@
 // ================================================
-//   LABORO Sport & Outdoor — Vue enseignant
+//   LABORO — Moteur commun : vue enseignant
 //   Vue compétences, vue classe, indicateurs pédagogiques
 //   Version 2.0 — Catalogue 176 produits
 // ================================================
@@ -159,7 +159,7 @@ function openProduit(id){
   const avecEquipements = !!(p.equipements && p.equipements.length);
   const args = [
     '✓ ' + String(p.desc || '').split(',')[0],
-    '✓ ' + (((getCfg().textes||{}).argument_marque) || 'Marque LABORO — 100% Sport & Outdoor'),
+    '✓ ' + (((getCfg().textes||{}).argument_marque) || ('Marque ' + getNomCourt())),
     '✓ Disponible' + (p.stock > 0 ? ' en stock immédiat' : ' sur commande')
   ];
   const argsHtml = avecEquipements
