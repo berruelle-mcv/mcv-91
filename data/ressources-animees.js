@@ -26,10 +26,23 @@
 
 
 // Réglages propres à l'univers, lus par js/moteur-animations.js (moteur commun
-// avec LABORO Auto). Sans autre réglage, le moteur garde ceux de LABORO Sport &
-// Outdoor : équipe, enseigne, objectifs (NPS > +20, satisfaction ≥ 80 %,
-// rétention > 60 %, attrition < 20 %).
+// avec LABORO Auto). Depuis le 10/12/2026, le moteur ne contient plus rien de
+// LABORO Sport & Outdoor : l'équipe, l'enseigne et les objectifs sont ici.
 const ANIM_UNIVERS = {
+  // Enseigne des décors de saynètes (panneau:false = nom en texte simple dans le
+  // décor « bureau », comme avant le 10/12/2026)
+  enseigne: { nom: "LABORO", sous: "SPORT & OUTDOOR · ÉVRY", lieu: "LABORO · ÉVRY", panneau: false },
+  // Équipe : reconnaît l'expéditeur de la mise en situation (premier nom cité)
+  equipe: [
+    { nom: "Romain Sauzet", poste: "Responsable Showroom & Commercial", couleur: "#185FA5", ton: "h" },
+    { nom: "Nina Chevalier", poste: "Responsable commerciale B2B", couleur: "#7B2D42", ton: "f" },
+    { nom: "Marco Pellini", poste: "Responsable Satisfaction Client", couleur: "#0F766E", ton: "h" },
+    { nom: "Pascal Berruelle", poste: "PDG de LABORO", couleur: "#0A2540", ton: "h" },
+    { nom: "Thomas Moreau", poste: "Conseiller de vente", couleur: "#2D5282", ton: "h" },
+    { nom: "Yannick Perrot", poste: "Responsable des achats", couleur: "#6B4E16", ton: "h" }
+  ],
+  // Objectifs affichés par les calculatrices
+  objectifs: { nom: "LABORO", nps: 20, satisfaction: 80, retention: 60, attrition: 20 },
   // Calculatrices en mode « méthode » (choix de Pascal du 13/10/2026, comme dans
   // LABORO Auto) : l'exemple de départ est résolu ; avec ses propres chiffres,
   // l'élève voit le calcul posé et des « ? » à la place des résultats.
