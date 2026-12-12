@@ -61,19 +61,79 @@ function updatePoste(){
     if(hint){hint.style.display='block';hint.textContent='Tu prospectes et développes le portefeuille clients professionnels de '+getNomCourt()+'.';}
   }
 }
+// ── Lot 2d-c (12/12/2026) : profils et intitulés de poste ──
+// Profil de data/diplome.js dont l'id est EXACTEMENT la classe (CU.classe vient du
+// serveur sous cette forme) ; null si diplome.js manque ou si ce n'est pas un profil.
+function profilDuDiplome(cls){
+  if(typeof DIPLOME === 'undefined' || !DIPLOME || !Array.isArray(DIPLOME.profils) || cls == null) return null;
+  for(let i = 0; i < DIPLOME.profils.length; i++){ if(DIPLOME.profils[i].id === cls) return DIPLOME.profils[i]; }
+  return null;
+}
+// Anciens tests, recopiés tels quels (repli + auto-vérification)
+function ancienPosteDuProfil(cls){
+  cls = cls || '';
+  if(cls === 'enseignant') return 'Enseignant — Accès direction';
+  if(cls === '2nde') return 'Découverte de la famille des métiers MCV';
+  if(cls.includes('AGEC')) return 'Conseiller de vente — Showroom & E-commerce';
+  if(cls.includes('PVOC')) return 'Commercial terrain — Prospection & Vente B2B';
+  return 'Collaborateur LABORO';
+}
+// Intitulé de poste selon le profil. Le profil (niveau, option) vient de diplome.js ;
+// les TEXTES restent ici jusqu'au lot 3 (habillage → univers.js).
+function posteDuProfil(cls){
+  if(cls === 'enseignant') return 'Enseignant — Accès direction';
+  const p = profilDuDiplome(cls);
+  if(!p) return ancienPosteDuProfil(cls);
+  if(p.option === 'AGEC') return 'Conseiller de vente — Showroom & E-commerce';
+  if(p.option === 'PVOC') return 'Commercial terrain — Prospection & Vente B2B';
+  if(p.niveau === '2nde') return 'Découverte de la famille des métiers MCV';
+  return 'Collaborateur LABORO';
+}
+// Libellé d'un profil pour le menu « ana » (📗 2nde, 📘 1ère AGEC, 📕 Term. PVOC…)
+function libelleProfil(p){
+  const opt = p.option ? ' ' + p.option : '';
+  if(p.niveau === '2nde') return '📗 2nde' + opt;
+  if(p.niveau === '1ere') return '📘 1ère' + opt;
+  if(p.niveau === 'term') return '📕 Term.' + opt;
+  return '👤 ' + p.id;
+}
+// Auto-vérification au chargement : intitulés nouveaux = anciens pour chaque profil
+(function(){
+  function verifier(){
+    if(typeof DIPLOME === 'undefined' || !DIPLOME || !Array.isArray(DIPLOME.profils)){
+      console.info('[AUTH] data/diplome.js absent : anciens intitulés et ancienne liste du menu « ana ».'); return;
+    }
+    const classes = DIPLOME.profils.map(function(p){ return p.id; }).concat(['enseignant', '']);
+    const ecarts = [];
+    classes.forEach(function(c){
+      const n = posteDuProfil(c), a = ancienPosteDuProfil(c);
+      if(n !== a) ecarts.push('« ' + c + ' » : ' + n + ' (diplôme) ≠ ' + a + ' (ancien)');
+    });
+    if(ecarts.length) console.warn('[AUTH] ⚠️ ' + ecarts.length + ' intitulé(s) différent(s) :\n- ' + ecarts.join('\n- '));
+    else console.info('[AUTH] ✅ ' + classes.length + ' classes vérifiées : mêmes intitulés de poste ; menu « ana » : ' + DIPLOME.profils.length + ' profil(s) de diplome.js');
+  }
+  function lancer(){ try { verifier(); } catch(e){ console.warn('[AUTH] auto-vérification interrompue :', e); } }
+  if(document.readyState === 'complete') setTimeout(lancer, 0);
+  else window.addEventListener('load', function(){ setTimeout(lancer, 0); });
+})();
+
 // Outil de test (Pascal) : menu d'accès rapide à tous les profils.
 // Déclenché en tapant "ana" dans le champ mail (sur doLogin ET doLoginServeur).
 // Raccourci VOLONTAIRE et permanent, demandé par Pascal : ne jamais le retirer
 // sans sa demande explicite (confirmé à plusieurs reprises).
 function ouvrirAccesRapide(){
-  const profils = [
-    {cls:'enseignant', label:'👨‍🏫 Enseignant'},
-    {cls:'2nde', label:'📗 2nde'},
-    {cls:'1ere-AGEC', label:'📘 1ère AGEC'},
-    {cls:'1ere-PVOC', label:'📘 1ère PVOC'},
-    {cls:'Term-AGEC', label:'📕 Term. AGEC'},
-    {cls:'Term-PVOC', label:'📕 Term. PVOC'},
-  ];
+  // Lot 2d-c : profils lus dans data/diplome.js (chaque univers n'affiche que les siens) ;
+  // repli sur l'ancienne liste si diplome.js manque.
+  const profilsDiplome = (typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.profils) && DIPLOME.profils.length)
+    ? DIPLOME.profils.map(function(p){ return {cls:p.id, label:libelleProfil(p)}; })
+    : [
+      {cls:'2nde', label:'📗 2nde'},
+      {cls:'1ere-AGEC', label:'📘 1ère AGEC'},
+      {cls:'1ere-PVOC', label:'📘 1ère PVOC'},
+      {cls:'Term-AGEC', label:'📕 Term. AGEC'},
+      {cls:'Term-PVOC', label:'📕 Term. PVOC'},
+    ];
+  const profils = [{cls:'enseignant', label:'👨‍🏫 Enseignant'}].concat(profilsDiplome);
   const overlay = document.createElement('div');
   overlay.id = 'ana-menu';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center';
@@ -86,15 +146,8 @@ function ouvrirAccesRapide(){
     btn.style.cssText = 'display:block;width:100%;margin-bottom:8px;padding:12px;background:var(--th-fond);color:var(--th-fonce);border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700';
     btn.onclick = function(){
       document.body.removeChild(overlay);
-      const posteMap={
-        'enseignant':'Enseignant — Accès direction',
-        '2nde':'Découverte des métiers MCV',
-        '1ere-AGEC':'Conseiller de vente — Showroom',
-        '1ere-PVOC':'Commercial terrain — Prospection',
-        'Term-AGEC':'Conseiller de vente — Showroom & E-commerce',
-        'Term-PVOC':'Commercial terrain — Prospection & Vente B2B'
-      };
-      const poste = posteMap[p.cls] || 'Collaborateur LABORO';
+      // Mêmes intitulés que la vraie connexion (décision de Pascal, 12/12/2026)
+      const poste = posteDuProfil(p.cls);
       finishLogin('pascal@laboro.fr', p.cls, poste, 'Pascal');
     };
     box.appendChild(btn);
@@ -539,12 +592,7 @@ async function doLoginServeur(){
   localStorage.setItem('laboro_est_admin', u.est_admin ? '1' : '0');
 
   const cls = u.classe || '';
-  let poste;
-  if(cls === 'enseignant') poste = 'Enseignant — Accès direction';
-  else if(cls === '2nde') poste = 'Découverte de la famille des métiers MCV';
-  else if(cls.includes('AGEC')) poste = 'Conseiller de vente — Showroom & E-commerce';
-  else if(cls.includes('PVOC')) poste = 'Commercial terrain — Prospection & Vente B2B';
-  else poste = 'Collaborateur LABORO';
+  const poste = posteDuProfil(cls); // lot 2d-c : profil lu dans diplome.js, repli sur les anciens tests
 
   const nomComplet = (u.prenom || u.nom)
     ? ((u.prenom||'') + ' ' + (u.nom||'')).trim()
