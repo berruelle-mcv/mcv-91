@@ -157,10 +157,15 @@ function startOb(){
   if(badgeInit) badgeInit.textContent=(CU.nom||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
   // Adapter le contenu selon le niveau
   const cls=CU.classe||'';
+  // Lot 2d-a (12/12/2026) : niveau lu dans data/diplome.js via js/profil.js ;
+  // si le niveau est inconnu (profil.js absent, classe hors profils) → anciens tests.
+  const nivOb=(typeof profilNiveau==='function')?profilNiveau(cls):null;
+  const estTermOb=nivOb?(nivOb==='term'):cls.includes('Term');
+  const est1ereOb=nivOb?(nivOb==='1ere'):(cls.includes('1ere')||cls.includes('1ère'));
   const ob3=document.getElementById('ob3');
   if(ob3){
     let msg='';
-    if(cls.includes('Term')){
+    if(estTermOb){
       msg=`<div class="ob-h1">Prêt(e) pour les CCF ?</div>
       <div class="ob-sub">Cette année, tu passes tes épreuves de certification. LABORO t'y prépare directement.</div>
       <div class="ob-steps">
@@ -180,7 +185,7 @@ function startOb(){
       <div style="background:var(--th-fond,#F8FAFF);border-radius:10px;padding:12px 16px;margin-top:10px;font-size:12px;color:#374151">
         💡 <strong>Ton portfolio LABORO</strong> reprend exactement les compétences et critères des grilles CCF. Génère-le depuis ton espace avant chaque épreuve.
       </div>`;
-    } else if(cls.includes('1ere')||cls.includes('1ère')){
+    } else if(est1ereOb){
       msg=`<div class="ob-h1">Comment ça fonctionne ?</div>
       <div class="ob-sub">Tu connais déjà les bases. Cette année on va plus loin — missions plus complexes, contextes B2B, gestion de la relation client.</div>
       <div class="ob-steps">
@@ -323,7 +328,10 @@ function showApp(){
   // (la 2nde est transversale AGEC/PVOC/Accueil — pas de logique CCF).
   // Le portfolio reste disponible côté enseignant (fiche élève).
   const btnPortfolio = document.getElementById('btn-portfolio-eleve');
-  if(btnPortfolio) btnPortfolio.style.display = (!ens && CU.classe.toUpperCase()==='2NDE') ? 'none' : '';
+  // Lot 2d-a (12/12/2026) : niveau lu via js/profil.js ; si inconnu → ancien test.
+  const nivPf = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) : null;
+  const est2ndePf = nivPf ? (nivPf === '2nde') : (CU.classe.toUpperCase() === '2NDE');
+  if(btnPortfolio) btnPortfolio.style.display = (!ens && est2ndePf) ? 'none' : '';
   // Visibilité nav enseignant
   const niMdj = document.getElementById('ni-mdj');
   const niCl = document.getElementById('ni-cl');
