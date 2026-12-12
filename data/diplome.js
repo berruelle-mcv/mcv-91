@@ -39,17 +39,16 @@ const DIPLOME = {
   //   portfolio  : bouton « Générer mon portfolio » (auth.js)
   //   reflexivite: question de réflexivité affichée si la mission en a une (missions.js)
   //   prepa_e2   : espace « Préparation E2 » visible (auth.js)
+  // 12/12/2026 (lot « structure des univers », décision de Pascal) : profils 1ere-PVOC et
+  // Term-PVOC retirés de MCV — l'option PVOC est portée par LABORO Auto. Les missions PVOC
+  // restent dans la banque enseignant.
   profils: [
     { id: "2nde",      niveau: "2nde", option: null,   missions: ["MISSIONS_2NDE"],
       filtres: ["C1", "C2", "C3", "ACC"], portfolio: false, reflexivite: false, prepa_e2: null },
     { id: "1ere-AGEC", niveau: "1ere", option: "AGEC", missions: ["MISSIONS_AGEC_1"],
       filtres: ["C1", "C2", "C3", "C4A"], portfolio: true, reflexivite: true, prepa_e2: null },
-    { id: "1ere-PVOC", niveau: "1ere", option: "PVOC", missions: ["MISSIONS_PVOC_1", "MISSIONS_PVOC_2", "MISSIONS_PVOC_3"],
-      filtres: ["C1", "C2", "C3", "B4"], portfolio: true, reflexivite: true, prepa_e2: null },
     { id: "Term-AGEC", niveau: "term", option: "AGEC", missions: ["MISSIONS_AGEC_T"],
-      filtres: ["C1", "C2", "C3", "C4A"], portfolio: true, reflexivite: true, prepa_e2: "AGEC" },
-    { id: "Term-PVOC", niveau: "term", option: "PVOC", missions: ["MISSIONS_PVOC_T"],
-      filtres: ["C1", "C2", "C3", "B4"], portfolio: true, reflexivite: true, prepa_e2: "PVOC" }
+      filtres: ["C1", "C2", "C3", "C4A"], portfolio: true, reflexivite: true, prepa_e2: "AGEC" }
   ],
 
   // Blocs : « filtre » = préfixe des codes de missions du bloc (menu Mes missions)
