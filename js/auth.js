@@ -317,8 +317,16 @@ function showApp(){
   const niE2 = document.getElementById('ni-e2agec');
   const niE2Pvoc = document.getElementById('ni-e2pvoc');
   // E2 AGEC : visible uniquement pour les Term. AGEC
-  const isTermAgec = !ens && CU.classe.toUpperCase() === 'TERM-AGEC';
-  const isTermPvoc = !ens && CU.classe.toUpperCase() === 'TERM-PVOC';
+  // Lot 2d-b (12/12/2026) : si la classe est un profil de data/diplome.js, niveau et
+  // option sont lus via js/profil.js ; sinon (ou si un fichier manque) → anciens tests.
+  const profilE2 = (!ens && typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.profils)
+    && typeof profilNiveau === 'function' && typeof profilOption === 'function')
+    ? DIPLOME.profils.some(function(p){ return String(p.id).toUpperCase() === String(CU.classe).toUpperCase(); })
+    : false;
+  const nivE2 = profilE2 ? profilNiveau(CU.classe) : null;
+  const optE2 = profilE2 ? profilOption(CU.classe) : null;
+  const isTermAgec = !ens && (profilE2 ? (nivE2 === 'term' && optE2 === 'AGEC') : CU.classe.toUpperCase() === 'TERM-AGEC');
+  const isTermPvoc = !ens && (profilE2 ? (nivE2 === 'term' && optE2 === 'PVOC') : CU.classe.toUpperCase() === 'TERM-PVOC');
   if(niE2) niE2.style.display = isTermAgec ? 'block' : 'none';
   if(niE2Pvoc) niE2Pvoc.style.display = isTermPvoc ? 'block' : 'none';
   // Titre "Préparation examen" visible pour toutes les Terminales
