@@ -464,6 +464,15 @@ function goP(id,el){
   if(id==='competences' && typeof renderCompetences==='function') renderCompetences();
   if(id==='e2agec' && typeof renderE2AGEC==='function') renderE2AGEC();
   if(id==='e2pvoc' && typeof renderE2PVOC==='function') renderE2PVOC();
+  // Lot B (12/12/2026) : univers sans contenu de préparation E2 (data/e2-agec.js ou
+  // data/e2-pvoc.js absent) → message « Bientôt disponible » au lieu d'une page vide.
+  if((id==='e2agec' && typeof renderE2AGEC!=='function') || (id==='e2pvoc' && typeof renderE2PVOC!=='function')){
+    const e2Home=document.getElementById(id==='e2agec'?'e2-home':'e2pvoc-home');
+    if(e2Home) e2Home.innerHTML='<div class="card" style="text-align:center;padding:40px 24px">'
+      +'<div style="font-size:34px;margin-bottom:10px">🚧</div>'
+      +'<div style="font-size:16px;font-weight:800;color:var(--th-fonce);margin-bottom:6px">Bientôt disponible</div>'
+      +'<div style="font-size:13px;color:var(--gm)">La préparation à l\'épreuve E2 de ton option est en cours de construction.</div></div>';
+  }
   if(id==='missiondujour' && typeof renderMDJPanel==='function') renderMDJPanel();
   if(id==='suivi' && typeof renderSuiviMissions==='function') renderSuiviMissions();
   if(id==='indicclasse' && typeof renderIndicateursClasse==='function') renderIndicateursClasse();

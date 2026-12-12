@@ -723,7 +723,13 @@ function renderMissions(){
 
       + progressBar
       + '</div>';
-  }).join('') || '<p style="font-size:12px;color:var(--gm);padding:8px">Aucune mission pour ces filtres.</p>';
+  }).join('') || ((CU && CU.classe !== 'enseignant' && getMissions().length === 0)
+    // Lot B (12/12/2026) : profil sans aucune mission (ex. Terminale PVOC d'Auto) — texte validé par Pascal
+    ? '<div class="card" style="text-align:center;padding:36px 24px">'
+      + '<div style="font-size:34px;margin-bottom:10px">🚧</div>'
+      + '<div style="font-size:16px;font-weight:800;color:var(--th-fonce);margin-bottom:6px">Missions à venir</div>'
+      + '<div style="font-size:13px;color:var(--gm);line-height:1.5">Les missions de ton niveau sont en cours de construction.<br>En attendant, ton enseignant peut te confier des missions : elles apparaîtront sur ton tableau de bord.</div></div>'
+    : '<p style="font-size:12px;color:var(--gm);padding:8px">Aucune mission pour ces filtres.</p>');
 
   document.getElementById('missions-list').innerHTML = statsBar + cardsHtml;
 }

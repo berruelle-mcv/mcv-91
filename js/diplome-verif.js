@@ -53,7 +53,9 @@
           if(m.palier && D.palier_reserve && D.palier_reserve[m.palier]) exiger(D.palier_reserve[m.palier] === p.niveau, nomListe + ' : mission ' + id + ' de palier ' + m.palier + ' hors niveau ' + D.palier_reserve[m.palier]);
         });
       });
-      exiger(total > 0, 'profil ' + p.id + ' : aucune mission');
+      // Lot B (12/12/2026) : un profil peut être ouvert avant ses missions (« missions_a_venir: true »)
+      if(p.missions_a_venir && total === 0) noter('profil ' + p.id + ' : missions à venir (l\'élève voit « Missions à venir »)');
+      else exiger(total > 0, 'profil ' + p.id + ' : aucune mission');
       (p.filtres || []).forEach(function(f){
         exiger(blocs.some(function(b){ return b.filtre === f; }) || transv.indexOf(f) >= 0, 'profil ' + p.id + ' : filtre « ' + f + ' » sans bloc');
       });
