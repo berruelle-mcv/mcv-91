@@ -153,7 +153,8 @@ function openMission(id){
   const savedReps=ud.missions[id]?.reponses||{};
   let html='';
   if(m.dossier){html+=`<div class="doc-block"><div class="doc-lbl">Dossier documentaire — ${m.dossier.l}</div><table class="doc-t"><tbody>${m.dossier.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;}
-  const isPVOC = CU.classe && CU.classe.includes('PVOC');
+  // Lot 2b (12/12/2026) : profil lu via js/profil.js, repli sur l'ancien test
+  const isPVOC = (typeof profilOption === 'function') ? profilOption(CU.classe) === 'PVOC' : !!(CU.classe && CU.classe.includes('PVOC'));
   const contexteAffiche = (isPVOC && m.contexte_pvoc) ? m.contexte_pvoc : m.contexte;
   // ── Objectif de la mission (Axe 1 — compétence explicite) ──
   if(m.objectif){
@@ -180,7 +181,7 @@ function openMission(id){
   // Question de réflexivité — uniquement P3/P4 et pas en 2nde
   const rfQid=`q_${id}_reflexivite`;
   const rfSaved=savedReps[rfQid]||'';
-  const is2nde=CU.classe==='2nde';
+  const is2nde = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) === '2nde' : CU.classe === '2nde';
   if(!is2nde&&m.reflexivite>0){
     // ── Axe 2 : question de réflexivité précise ou générique selon la mission ──
     const reflexQ={3:"Si tu devais expliquer à un jury professionnel comment tu as traité cette situation, que dirais-tu ? Qu'aurais-tu pu faire différemment ?",4:"En prenant du recul sur cette mission : comment ta pratique a-t-elle évolué ? En quoi cette compétence est-elle transférable à d'autres situations professionnelles ?"};
@@ -527,8 +528,9 @@ function renderCompetences(){
   const clsComp = (CU && CU.classe) || '';
   const codeCalcul = function(code){ return code === 'G4A' ? 'C4A' : code === 'G4B' ? 'B4' : code; };
   const compsVisibles = COMP.filter(function(c){
-    if(c.code === 'G4A') return clsComp.includes('AGEC');
-    if(c.code === 'G4B') return clsComp.includes('PVOC');
+    // Lot 2b (12/12/2026) : option lue via js/profil.js, repli sur l'ancien test
+    if(c.code === 'G4A') return (typeof profilOption === 'function') ? profilOption(clsComp) === 'AGEC' : clsComp.includes('AGEC');
+    if(c.code === 'G4B') return (typeof profilOption === 'function') ? profilOption(clsComp) === 'PVOC' : clsComp.includes('PVOC');
     return true;
   });
   // Calcul automatique pour tous les comps
