@@ -1177,7 +1177,9 @@
     var tout = (typeof SAYNETES_MISSIONS !== "undefined") ? SAYNETES_MISSIONS : {};
     var s = tout[m.id];
     if(!s) return null;
-    var pvoc = typeof CU !== "undefined" && CU && CU.classe && String(CU.classe).indexOf("PVOC") >= 0;
+    // Option lue dans data/diplome.js (js/profil.js, lot 2a du 10/12/2026) ; repli : ancien test
+    var pvoc = typeof CU !== "undefined" && CU && CU.classe &&
+      (typeof profilOption === "function" ? profilOption(CU.classe) === "PVOC" : String(CU.classe).indexOf("PVOC") >= 0);
     return (pvoc && s.pvoc) ? s.pvoc : s;
   }
   MA.saynetePour = saynetePour;
