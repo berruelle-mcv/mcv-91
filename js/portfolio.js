@@ -10,7 +10,11 @@ async function genererPortfolio(){
   // Côté élève, le portfolio CCF n'est pas proposé en 2nde (année transversale
   // de découverte : AGEC + PVOC + Accueil, sans logique d'épreuve CCF).
   // L'enseignant, lui, garde l'accès via la Vue classe (genererPortfolioEleveServeur).
-  if(CU.classe && CU.classe.toUpperCase()==='2NDE' && CU.classe!=='enseignant'){
+  // Lot 2c (12/12/2026) : niveau lu via js/profil.js, repli sur l'ancien test
+  const pfAncien2nde = !!(CU.classe && CU.classe.toUpperCase()==='2NDE');
+  const pfNiveau = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) : null;
+  const pfEst2nde = pfNiveau ? pfNiveau === '2nde' : pfAncien2nde;
+  if(pfEst2nde && CU.classe!=='enseignant'){
     alert('Le portfolio CCF sera disponible à partir de la 1ère. En 2nde, tu découvres les trois univers (accueil, vente, prospection) : ta progression est enregistrée et nourrira ton portfolio plus tard.');
     return;
   }
@@ -120,8 +124,11 @@ function afficherPortfolioDoc(ud, nom, classe){
   // Option de l'élève d'après sa classe ; à défaut, d'après l'univers s'il n'a qu'une option
   // (LABORO Auto : bloc 4B seulement).
   const optUnivers = (getCfg().options || []).map(function(o){ return o.id; });
-  const estAGEC = (classe || '').toUpperCase().includes('AGEC') || (optUnivers.length === 1 && optUnivers[0] === 'AGEC');
-  const estPVOC = (classe || '').toUpperCase().includes('PVOC') || (optUnivers.length === 1 && optUnivers[0] === 'PVOC');
+  // Lot 2c (12/12/2026) : option lue via js/profil.js ; si elle est inconnue, ancien test sur le nom
+  const optProfil = (typeof profilOption === 'function') ? profilOption(classe) : null;
+  const clsMaj = (classe || '').toUpperCase();
+  const estAGEC = (optProfil ? optProfil === 'AGEC' : clsMaj.includes('AGEC')) || (optUnivers.length === 1 && optUnivers[0] === 'AGEC');
+  const estPVOC = (optProfil ? optProfil === 'PVOC' : clsMaj.includes('PVOC')) || (optUnivers.length === 1 && optUnivers[0] === 'PVOC');
   // (« G4 » = bloc 4 sans distinction d'option, utilisé par les univers à option unique)
   const groupesE2 = (estAGEC ? ['G4A'] : estPVOC ? ['G4B'] : ['G4A','G4B']).concat(['G4']);
   // Intitulés officiels des blocs 4A / 4B (référentiel du Bac Pro MCV)
