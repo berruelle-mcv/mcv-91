@@ -89,7 +89,11 @@ function setAccentColor(classe){
     'Term-PVOC': {c1:'#7B2D42', cf:'#5A1F30', cm:'#E8AABF', cb:'#F9E8EE'},
     'enseignant':{c1:'#2C2C2A', cf:'#1a1a18', cm:'#888780', cb:'#F1EFE8'}
   };
-  const c = colors[classe] || colors['1ere-AGEC'];
+  // Lot 2e (12/12/2026) : pour un profil de data/diplome.js, la couleur dépend de son NIVEAU
+  // (2nde / 1ère / Terminale) ; sinon (enseignant, diplome.js absent) → ancien choix.
+  const pCouleur = (typeof profilDuDiplome === 'function') ? profilDuDiplome(classe) : null;
+  const parNiveau = {'2nde': colors['2nde'], '1ere': colors['1ere-AGEC'], 'term': colors['Term-AGEC']};
+  const c = (pCouleur && parNiveau[pCouleur.niveau]) || colors[classe] || colors['1ere-AGEC'];
   const r = document.documentElement;
   r.style.setProperty('--ac1', c.c1);
   r.style.setProperty('--bl',  c.c1);
@@ -108,6 +112,9 @@ const POSTES = (getCfg().postes && Object.keys(getCfg().postes).length) ? getCfg
 
 function getPosteKey(){
   const cls = (CU && CU.classe) || '';
+  // Lot 2e (12/12/2026) : option du profil (ou 2nde) lue dans data/diplome.js ; sinon anciens tests.
+  const p = (typeof profilDuDiplome === 'function') ? profilDuDiplome(cls) : null;
+  if (p) return p.option || (p.niveau === '2nde' ? '2NDE' : null);
   if (cls === '2nde') return '2NDE';
   if (cls.includes('AGEC')) return 'AGEC';
   if (cls.includes('PVOC')) return 'PVOC';
@@ -293,8 +300,10 @@ function renderDashboard(){
   // Afficher le palier
   const palierEl=document.getElementById('wb-palier');
   if(palierEl){
-    const isAgec = CU.classe && CU.classe.toUpperCase().includes('AGEC');
-    const isPvoc = CU.classe && CU.classe.toUpperCase().includes('PVOC');
+    // Lot 2e (12/12/2026) : option du profil lue dans data/diplome.js ; sinon anciens tests.
+    const pPalier = (typeof profilDuDiplome === 'function') ? profilDuDiplome(CU.classe) : null;
+    const isAgec = pPalier ? pPalier.option === 'AGEC' : (CU.classe && CU.classe.toUpperCase().includes('AGEC'));
+    const isPvoc = pPalier ? pPalier.option === 'PVOC' : (CU.classe && CU.classe.toUpperCase().includes('PVOC'));
     const paliersAgec = [
       {min:0,  max:24,  label:'Nouveau collaborateur', emoji:'🌱'},
       {min:25, max:49,  label:'Équipier commercial',   emoji:'📋'},
@@ -537,8 +546,18 @@ function renderIndicateurs(){
 // MISSIONS_PVOC_2, MISSIONS_PVOC_3…) : les morceaux présents sont mis bout à bout.
 // Une liste absente (filière non ouverte dans cet univers) donne une liste vide
 // au lieu de faire planter la page.
+// Lot 2e (12/12/2026) : pour un profil de data/diplome.js, les listes sont celles de
+// DIPLOME.profils[].missions (noms des listes de data/missions.js) ; sinon anciens tests.
+function lireListeMissions(nom){
+  if(!/^MISSIONS_[A-Za-z0-9_]+$/.test(String(nom))) return null;
+  try { return Function('return typeof ' + nom + ' !== "undefined" ? ' + nom + ' : null;')(); } catch(e){ return null; }
+}
 function listesMissionsClasse(cls){
   const L = function(v){ return Array.isArray(v) ? v : []; };
+  const p = (typeof profilDuDiplome === 'function') ? profilDuDiplome(cls) : null;
+  if(p && Array.isArray(p.missions)){
+    return p.missions.reduce(function(acc, nom){ return acc.concat(L(lireListeMissions(nom))); }, []);
+  }
   if(cls==='2nde') return L(typeof MISSIONS_2NDE!=='undefined'?MISSIONS_2NDE:null);
   if(cls==='1ere-AGEC') return L(typeof MISSIONS_AGEC_1!=='undefined'?MISSIONS_AGEC_1:null);
   if(cls==='1ere-PVOC') return L(typeof MISSIONS_PVOC_1!=='undefined'?MISSIONS_PVOC_1:null)
@@ -554,9 +573,10 @@ function getMissions(){
   if(cls==='enseignant')return MISSIONS;
   const liste=listesMissionsClasse(cls);
   if(!liste)return MISSIONS;
-  const trie=(cls==='2nde'||cls==='1ere-PVOC');
+  // Missions rangées par palier pour TOUS les profils (décision de Pascal, 12/12/2026 ;
+  // avant : seulement 2nde et 1ère PVOC). À palier égal : ordre de la liste.
   const res=MISSIONS.filter(m=>liste.includes(m.id));
-  return trie?res.sort((a,b)=>a.palier-b.palier||liste.indexOf(a.id)-liste.indexOf(b.id)):res;
+  return res.sort((a,b)=>a.palier-b.palier||liste.indexOf(a.id)-liste.indexOf(b.id));
 }
 // Missions données à l'élève par un enseignant (mission du jour, à la maison, accès limité).
 // Rempli par renderMDJEleve() et acces-missions.js à partir de /api/mission-du-jour/moi.
