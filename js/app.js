@@ -48,6 +48,15 @@ async function fetchJSON(url, options){
 // - data/missions.js     (MISSIONS_*, MISSIONS)
 // - data/catalogue.js    (PRODUITS, CLIENTS, IMPREVU)
 
+// ═══ PROFIL DE L'ÉLÈVE (lot 2f du « modèle de diplôme », 12/12/2026) ═══
+// Lit le profil dans DIPLOME.profils (data/diplome.js) via profilDuDiplome() de auth.js
+// (identifiant EXACT de la classe). Si la classe n'est pas un profil du diplôme, ou si
+// diplome.js / auth.js manquent → null, et chaque appelant reprend son ANCIEN test.
+function profilApp(classe){
+  if(typeof profilDuDiplome !== 'function') return null;
+  return profilDuDiplome(classe) || null;
+}
+
 function getMsg(classe,poste){
   const m=new Date().getMonth(); // 0=jan, 11=dec
   const ud=gUD();
@@ -55,41 +64,46 @@ function getMsg(classe,poste){
   const done=missions.filter(x=>x.status==='done').length;
   const att=missions.filter(x=>x.status==='att').length;
   const moy=done>0?Math.round(missions.filter(x=>x.status==='done'&&x.score!=null).reduce((s,x)=>s+x.score,0)/done*10)/10:0;
-  const isTerminale=classe.includes('Term');
+  // Profil de l'élève : lu dans le diplôme, repli sur les anciens tests (lot 2f)
+  const pr=profilApp(classe);
+  const isTerminale = pr ? pr.niveau==='term' : classe.includes('Term');
+  const estAGEC     = pr ? pr.option==='AGEC' : classe.includes('AGEC');
+  const estPVOC     = pr ? pr.option==='PVOC' : classe.includes('PVOC');
+  const est2nde     = pr ? pr.niveau==='2nde' : classe==='2nde';
   const sprintFinal=isTerminale&&m>=2; // mars à décembre en Terminale
 
   // ── Messages dynamiques selon progression ──
   // 1. Première connexion (aucune mission)
   if(done===0&&att===0){
-    if(classe.includes('AGEC')) return{from:getResp().nom+' — '+getResp().poste,txt:"Bienvenue dans l'équipe "+getNomCourt()+" ! Je suis "+getResp().nom+", "+getResp().poste+". Ta première mission t'attend — lis bien la ressource avant de te lancer. C'est comme ça qu'on progresse ici."};
-    if(classe.includes('PVOC')) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:"Bienvenue chez "+getNomCourt()+" ! Je suis "+getTutrice().nom+", "+getTutrice().poste+". Ta première mission de terrain t'attend. Prends le temps de lire la ressource — sur le terrain, on n'a pas de filet !"};
-    if(classe==='2nde') return{from:getResp().nom+' — '+getResp().poste,txt:"Bienvenue chez "+getNomCourt()+" ! Je suis "+getResp().nom+", "+getResp().poste+". Cette année tu vas découvrir nos métiers — la vente, la relation client, la gestion commerciale. Commence par explorer — lis bien la ressource avant chaque mission."};
+    if(estAGEC) return{from:getResp().nom+' — '+getResp().poste,txt:"Bienvenue dans l'équipe "+getNomCourt()+" ! Je suis "+getResp().nom+", "+getResp().poste+". Ta première mission t'attend — lis bien la ressource avant de te lancer. C'est comme ça qu'on progresse ici."};
+    if(estPVOC) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:"Bienvenue chez "+getNomCourt()+" ! Je suis "+getTutrice().nom+", "+getTutrice().poste+". Ta première mission de terrain t'attend. Prends le temps de lire la ressource — sur le terrain, on n'a pas de filet !"};
+    if(est2nde) return{from:getResp().nom+' — '+getResp().poste,txt:"Bienvenue chez "+getNomCourt()+" ! Je suis "+getResp().nom+", "+getResp().poste+". Cette année tu vas découvrir nos métiers — la vente, la relation client, la gestion commerciale. Commence par explorer — lis bien la ressource avant chaque mission."};
   }
 
   // 2. Missions en attente de correction — encourager la patience
   if(att>=2){
-    if(classe.includes('AGEC')) return{from:getResp().nom+' — '+getResp().poste,txt:`Tu as ${att} mission(s) en attente de correction — c'est bien, tu avances ! En attendant les retours, profite pour relire tes réponses et voir ce que tu ferais différemment. C'est comme ça qu'on devient meilleur.`};
-    if(classe.includes('PVOC')) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`${att} missions en attente de validation — tu travailles bien ! Un bon commercial ne lâche jamais entre deux rendez-vous. Prépare la prochaine mission pendant que j'examine ton travail.`};
+    if(estAGEC) return{from:getResp().nom+' — '+getResp().poste,txt:`Tu as ${att} mission(s) en attente de correction — c'est bien, tu avances ! En attendant les retours, profite pour relire tes réponses et voir ce que tu ferais différemment. C'est comme ça qu'on devient meilleur.`};
+    if(estPVOC) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`${att} missions en attente de validation — tu travailles bien ! Un bon commercial ne lâche jamais entre deux rendez-vous. Prépare la prochaine mission pendant que j'examine ton travail.`};
   }
 
   // 3. Moyenne faible — encourager sans décourager
   if(done>=3&&moy<10){
-    if(classe.includes('AGEC')) return{from:getResp().nom+' — '+getResp().poste,txt:`Ta moyenne est à ${moy}/20 pour l'instant. Ce n'est pas là où on veut être. Je te conseille de relire les ressources avant de répondre — elles contiennent tout ce qu'il faut. Tu peux le faire, j'en suis sûr(e).`};
-    if(classe.includes('PVOC')) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`Moyenne à ${moy}/20 — on peut mieux faire. Dans le commercial, les résultats comptent. Reprends les ressources, elles sont là pour toi. Un retournement de situation, ça arrive.`};
-    if(classe==='2nde') return{from:getResp().nom+' — '+getResp().poste,txt:`Ta moyenne est à ${moy}/20. Ce n'est pas une catastrophe, mais il faut se retrousser les manches. Lis bien les ressources avant chaque mission — elles contiennent les clés pour progresser.`};
+    if(estAGEC) return{from:getResp().nom+' — '+getResp().poste,txt:`Ta moyenne est à ${moy}/20 pour l'instant. Ce n'est pas là où on veut être. Je te conseille de relire les ressources avant de répondre — elles contiennent tout ce qu'il faut. Tu peux le faire, j'en suis sûr(e).`};
+    if(estPVOC) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`Moyenne à ${moy}/20 — on peut mieux faire. Dans le commercial, les résultats comptent. Reprends les ressources, elles sont là pour toi. Un retournement de situation, ça arrive.`};
+    if(est2nde) return{from:getResp().nom+' — '+getResp().poste,txt:`Ta moyenne est à ${moy}/20. Ce n'est pas une catastrophe, mais il faut se retrousser les manches. Lis bien les ressources avant chaque mission — elles contiennent les clés pour progresser.`};
   }
 
   // 4. Très bonne moyenne — féliciter
   if(done>=3&&moy>=15){
-    if(classe.includes('AGEC')) return{from:getResp().nom+' — '+getResp().poste,txt:`Excellente moyenne à ${moy}/20 ! C'est exactement le niveau qu'on attend d'un(e) conseiller(ère) de vente chez ${getNomCourt()}. Continue comme ça — les meilleures opportunités vont aux meilleurs. Bravo.`};
-    if(classe.includes('PVOC')) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`${moy}/20 de moyenne — impressionnant ! Un commercial avec ces résultats chez nous, on le garde. Tu prouves que travail et méthode paient. Continue sur cette lancée.`};
-    if(classe==='2nde') return{from:getResp().nom+' — '+getResp().poste,txt:`Moyenne à ${moy}/20 — félicitations ! Tu montres déjà de vraies qualités professionnelles. Continue à t'investir comme ça.`};
+    if(estAGEC) return{from:getResp().nom+' — '+getResp().poste,txt:`Excellente moyenne à ${moy}/20 ! C'est exactement le niveau qu'on attend d'un(e) conseiller(ère) de vente chez ${getNomCourt()}. Continue comme ça — les meilleures opportunités vont aux meilleurs. Bravo.`};
+    if(estPVOC) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`${moy}/20 de moyenne — impressionnant ! Un commercial avec ces résultats chez nous, on le garde. Tu prouves que travail et méthode paient. Continue sur cette lancée.`};
+    if(est2nde) return{from:getResp().nom+' — '+getResp().poste,txt:`Moyenne à ${moy}/20 — félicitations ! Tu montres déjà de vraies qualités professionnelles. Continue à t'investir comme ça.`};
   }
 
   // 5. Sprint final — Terminale après mars
   if(sprintFinal){
-    if(classe.includes('AGEC')) return{from:getResp().nom+' — '+getResp().poste,txt:`On entre dans la dernière ligne droite ! Tes épreuves approchent. Tout ce qu'on a travaillé sur LABORO — merchandising, gestion des stocks, animation commerciale — c'est exactement ce qui sera évalué. Donne tout ce que tu as.`};
-    if(classe.includes('PVOC')) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`La dernière ligne droite est devant toi. Tes missions de prospection, de scoring fournisseur, de suivi de devis — ce sont les situations que tu vas retrouver dans tes épreuves. Reste concentré(e) et confiant(e).`};
+    if(estAGEC) return{from:getResp().nom+' — '+getResp().poste,txt:`On entre dans la dernière ligne droite ! Tes épreuves approchent. Tout ce qu'on a travaillé sur LABORO — merchandising, gestion des stocks, animation commerciale — c'est exactement ce qui sera évalué. Donne tout ce que tu as.`};
+    if(estPVOC) return{from:getTutrice().nom+' — '+getTutrice().poste,txt:`La dernière ligne droite est devant toi. Tes missions de prospection, de scoring fournisseur, de suivi de devis — ce sont les situations que tu vas retrouver dans tes épreuves. Reste concentré(e) et confiant(e).`};
   }
 
   // 6. Messages par défaut selon période de l'année
@@ -122,9 +136,9 @@ function getMsg(classe,poste){
 
   let key='2nde';
   if(classe==='enseignant')key='ens';
-  else if(classe.includes('Term'))key=classe.includes('AGEC')?'AGEC':'PVOC';
-  else if(classe.includes('AGEC'))key='AGEC';
-  else if(classe.includes('PVOC'))key='PVOC';
+  else if(isTerminale)key=estAGEC?'AGEC':'PVOC';
+  else if(estAGEC)key='AGEC';
+  else if(estPVOC)key='PVOC';
   const cfg=msgs[key];
   // Les périodes ci-dessus sont comptées en mois de l'ANNÉE SCOLAIRE (0 = septembre),
   // pas en mois civils : sinon un élève lisait « Bon retour de stage » à la rentrée.
@@ -309,14 +323,17 @@ function getClassement(classe){
 //   - 1ère/Term AGEC : C1, C2, C3, C4A (Espace commercial), ACC
 //   - 1ère/Term PVOC : C1, C2, C3, B4/G4B (Prospection B2B), ACC
 //   - Enseignant     : tout afficher
+// Depuis le lot 2f (12/12/2026), la liste d'un élève vient de DIPLOME.profils[].filtres.
 function updateFiltreComp() {
   const sel = document.getElementById('f-comp');
   if (!sel || !CU) return;
   const cls = CU.classe || '';
-  const isAGEC = cls.includes('AGEC');
-  const isPVOC = cls.includes('PVOC');
-  const is2nde = cls === '2nde';
   const isEns  = cls === 'enseignant';
+  // Lot 2f : profil lu dans le diplôme ; repli sur les anciens tests si la classe n'en est pas un
+  const pr = isEns ? null : profilApp(cls);
+  const isAGEC = pr ? pr.option === 'AGEC' : cls.includes('AGEC');
+  const isPVOC = pr ? pr.option === 'PVOC' : cls.includes('PVOC');
+  const is2nde = pr ? pr.niveau === '2nde' : cls === '2nde';
 
   // Définition des options selon le profil
   const optionsCommunes = [
@@ -330,15 +347,31 @@ function updateFiltreComp() {
   const optionACC   = { v: 'ACC', l: 'Accueil — Seconde' };
 
   let options = [...optionsCommunes];
-  if (is2nde)         { options.push(optionACC); }
-  if (isAGEC)         { options.push(optionAGEC); }
-  if (isPVOC)         { options.push(optionPVOC); }
-  if (isEns) {
-    // Enseignant : seulement les blocs qui existent dans cette plateforme (15/10/2026)
-    const existe = function(prefixe){ return typeof MISSIONS !== 'undefined' && MISSIONS.some(function(m){ return m.comp && m.comp.indexOf(prefixe) === 0; }); };
-    if (existe('C4A')) options.push(optionAGEC);
-    if (existe('B4'))  options.push(optionPVOC);
-    if (existe('ACC')) options.push(optionACC);
+  // Lot 2f : si le profil déclare ses filtres (DIPLOME.profils[].filtres), c'est cette
+  // liste qui fait le menu, dans son ordre. Libellés : ceux ci-dessus ; pour un code
+  // inconnu ici, libellé du bloc ou de la compétence transversale du diplôme.
+  if (pr && Array.isArray(pr.filtres) && pr.filtres.length) {
+    const connus = {};
+    optionsCommunes.concat([optionAGEC, optionPVOC, optionACC]).forEach(o => { if (o.v) connus[o.v] = o; });
+    const libelleDiplome = function(code){
+      const D = (typeof DIPLOME !== 'undefined' && DIPLOME) || {};
+      const b = (D.blocs || []).find(x => x.filtre === code);
+      if (b) return b.label;
+      const t = (D.transversales || []).find(x => x.code === code);
+      return t ? t.label : code;
+    };
+    options = [optionsCommunes[0]].concat(pr.filtres.map(code => connus[code] || { v: code, l: libelleDiplome(code) }));
+  } else {
+    if (is2nde)         { options.push(optionACC); }
+    if (isAGEC)         { options.push(optionAGEC); }
+    if (isPVOC)         { options.push(optionPVOC); }
+    if (isEns) {
+      // Enseignant : seulement les blocs qui existent dans cette plateforme (15/10/2026)
+      const existe = function(prefixe){ return typeof MISSIONS !== 'undefined' && MISSIONS.some(function(m){ return m.comp && m.comp.indexOf(prefixe) === 0; }); };
+      if (existe('C4A')) options.push(optionAGEC);
+      if (existe('B4'))  options.push(optionPVOC);
+      if (existe('ACC')) options.push(optionACC);
+    }
   }
 
   // Mémoriser la valeur courante avant de reconstruire
