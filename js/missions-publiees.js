@@ -16,6 +16,14 @@
 //
 //   Routes : GET/POST /api/missions-publiees ; POST /api/missions-publiees/:id/statut
 // ================================================
+// Lot 5a (18/12/2026) : une mission dont l'« option » est un NIVEAU dont tous les profils ont
+// reflexivite: false (ex. « 2nde ») n'a pas de question de réflexivité. Repli : ancienne règle « 2nde ».
+function sansReflexivite(option){
+  var D = (typeof DIPLOME !== "undefined" && DIPLOME && Array.isArray(DIPLOME.profils)) ? DIPLOME : null;
+  if(!D) return option === "2nde";
+  var ps = D.profils.filter(function(p){ return p.niveau === option || p.id === option; });
+  return ps.length > 0 && ps.every(function(p){ return p.reflexivite === false; });
+}
 (function(){
   "use strict";
 
@@ -187,7 +195,15 @@
           var o = m.option || "commun";
           // Lot 2g : niveau et option lus dans le profil (data/diplome.js) ; repli sur l'ancien test
           var pNiv = (typeof profilDeClasse === "function") ? profilDeClasse(niv) : null;
-          var va = pNiv ? ((pNiv.niveau === "2nde") ? (o === "2nde") : (o === "commun" || o === pNiv.option))
+          // Lot 5a (18/12/2026) : règle lue dans le diplôme. « commun » = toutes les options. Une mission
+          // peut aussi viser un NIVEAU si sa valeur figure dans DIPLOME.options_missions (ex. « 2nde ») :
+          // un profil de ce niveau ne reçoit alors que ces missions-là (pas les « commun »).
+          var optsM = (typeof DIPLOME !== "undefined" && DIPLOME && Array.isArray(DIPLOME.options_missions)) ? DIPLOME.options_missions : null;
+          var va;
+          if(pNiv && optsM){
+            var niveauVise = optsM.indexOf(pNiv.niveau) >= 0;
+            va = niveauVise ? (o === pNiv.niveau) : (o === "commun" || (pNiv.option ? o === pNiv.option : false));
+          } else va = pNiv ? ((pNiv.niveau === "2nde") ? (o === "2nde") : (o === "commun" || o === pNiv.option))
                         : ((niv === "2nde") ? (o === "2nde") : (o === "commun" || niv.indexOf(o) >= 0));
           if(va && !r.resultats.some(function(y){ return y.m === m; })) r.resultats.push(x);
         });
@@ -255,8 +271,10 @@
     // Règle commune (02/11/2026) : critères à la forme impersonnelle, à tous les paliers
     var enJe = crit.filter(function(c){ return /^\s*(je\s|j['’]|mon\s|ma\s|mes\s)/i.test(c.i || ""); }).map(function(c){ return "« " + c.c + " »"; });
     if(enJe.length) avert.push("Critère(s) rédigé(s) à la 1re personne : " + enJe.join(", ") + ". Écris-les à la forme impersonnelle (ex. « Les calculs sont posés et justes »).");
-    if(String(B.reflexivite_q || "").trim() && (B.palier < 3 || B.option === "2nde")) bloq.push("Pas de question de réflexivité avant le palier 3 (ni en 2nde) : vide ce champ.");
-    if(B.palier >= 3 && B.option !== "2nde" && !String(B.reflexivite_q || "").trim()) avert.push("Palier " + B.palier + " : une question de réflexivité est attendue.");
+    // Lot 5a : « pas de réflexivité » lu dans le diplôme (profils de ce niveau avec reflexivite: false)
+    var sansReflex = sansReflexivite(B.option);
+    if(String(B.reflexivite_q || "").trim() && (B.palier < 3 || sansReflex)) bloq.push("Pas de question de réflexivité avant le palier 3 (ni en " + (sansReflex ? B.option : "2nde") + ") : vide ce champ.");
+    if(B.palier >= 3 && !sansReflex && !String(B.reflexivite_q || "").trim()) avert.push("Palier " + B.palier + " : une question de réflexivité est attendue.");
 
     // Tutoiement
     var vous = [];
@@ -426,7 +444,7 @@
       if(!String(m.fiche.titre || "").trim() && !String(m.fiche.explication || "").trim() && !m.fiche.notions.length) delete m.fiche;
     }
     if(!String(m.reflexivite_q || "").trim()) delete m.reflexivite_q;
-    if(!String(m.contexte_pvoc || "").trim()) delete m.contexte_pvoc;
+    Object.keys(m).forEach(function(k){ if(k.indexOf("contexte_") === 0 && !String(m[k] || "").trim()) delete m[k]; });   // lot 5a
     delete m.id;
     return m;
   }
@@ -475,7 +493,7 @@
             + bouton("+ Question", "add-q:" + i, "mp-plus") + "</div>";
         }).join("")
       + bouton("+ Activité", "add-act", "mp-plus")
-      + (B.palier >= 3 && B.option !== "2nde" ? champ("Question de réflexivité", "reflexivite_q", B.reflexivite_q || "", { multi: true, rows: 2 }) : "")
+      + (B.palier >= 3 && !sansReflexivite(B.option) ? champ("Question de réflexivité", "reflexivite_q", B.reflexivite_q || "", { multi: true, rows: 2 }) : "")
       + "</div>"
       + '<div class="mp-sec"><div class="mp-sec-t">Livrable et critères d\'évaluation</div>'
       + champ("Livrable", "livrable", B.livrable, { multi: true, rows: 2 })

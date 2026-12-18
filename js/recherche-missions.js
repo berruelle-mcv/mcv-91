@@ -82,7 +82,8 @@ function rmChamps(m){
     { nom: 'Titre',             poids: 5,   texte: m.titre || '' },
     { nom: 'Compétence',        poids: 3,   texte: (m.comp || '') + ' ' + (c ? c.label : '') + ' ' + (m.comp_libelle || '') },
     { nom: 'Objectif',          poids: 3,   texte: m.objectif || '' },
-    { nom: 'Mise en situation', poids: 2,   texte: (m.contexte || '') + ' ' + (m.contexte_pvoc || '') },
+    // Lot 5a : toutes les mises en situation par option (contexte_<option>), pas seulement PVOC
+    { nom: 'Mise en situation', poids: 2,   texte: (m.contexte || '') + ' ' + Object.keys(m).filter(function(k){ return k.indexOf('contexte_') === 0; }).map(function(k){ return m[k] || ''; }).join(' ') },
     { nom: 'Questions',         poids: 2,   texte: questions },
     { nom: 'Livrable',          poids: 1.5, texte: m.livrable || '' },
     { nom: 'Critères',          poids: 1,   texte: criteres },

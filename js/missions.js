@@ -155,7 +155,11 @@ function openMission(id){
   if(m.dossier){html+=`<div class="doc-block"><div class="doc-lbl">Dossier documentaire — ${m.dossier.l}</div><table class="doc-t"><tbody>${m.dossier.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;}
   // Lot 2b (12/12/2026) : profil lu via js/profil.js, repli sur l'ancien test
   const isPVOC = (typeof profilOption === 'function') ? profilOption(CU.classe) === 'PVOC' : !!(CU.classe && CU.classe.includes('PVOC'));
-  const contexteAffiche = (isPVOC && m.contexte_pvoc) ? m.contexte_pvoc : m.contexte;
+  // Lot 5a (18/12/2026) : mise en situation propre à l'option de l'élève = champ « contexte_<option> »
+  // de la mission (ex. contexte_pvoc), pour n'importe quelle option de n'importe quel diplôme ; sinon contexte.
+  const optCtx = (typeof profilOption === 'function') ? profilOption(CU.classe) : (isPVOC ? 'PVOC' : null);
+  const ctxOption = optCtx ? m['contexte_' + String(optCtx).toLowerCase()] : null;
+  const contexteAffiche = ctxOption || m.contexte;
   // ── Objectif de la mission (Axe 1 — compétence explicite) ──
   if(m.objectif){
     html+=`<div style="background:var(--th-fond);border:.5px solid var(--th-bordure);border-left:3px solid var(--th-principal);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:12px">

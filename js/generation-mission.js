@@ -172,7 +172,8 @@ function renderBrouillonMission(m){
     + '<div style="font-size:11px;color:var(--gm);margin-top:2px;margin-bottom:12px">' + esc(codeComp(m.comp)) + ' — Palier ' + esc(m.palier) + ' — ' + esc(m.option) + '</div>'
     + '<div style="font-size:12px;color:var(--gr);margin-bottom:10px"><strong>Objectif :</strong> ' + esc(m.objectif) + '</div>'
     + '<div style="font-size:12px;color:var(--gr);margin-bottom:10px"><strong>Contexte :</strong> ' + esc(m.contexte) + '</div>'
-    + (m.contexte_pvoc ? '<div style="font-size:12px;color:var(--gr);margin-bottom:10px"><strong>Contexte PVOC :</strong> ' + esc(m.contexte_pvoc) + '</div>' : '')
+    // Lot 5a : une ligne par mise en situation d'option (contexte_<option>), pas seulement PVOC
+    + Object.keys(m).filter(function(k){ return k.indexOf('contexte_') === 0 && m[k]; }).map(function(k){ return '<div style="font-size:12px;color:var(--gr);margin-bottom:10px"><strong>Contexte ' + esc(k.slice(9).toUpperCase()) + ' :</strong> ' + esc(m[k]) + '</div>'; }).join('')
     + (dossierRows ? '<div style="background:var(--gc);border-radius:8px;padding:10px;margin-bottom:10px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--gm);margin-bottom:6px">📁 ' + esc((m.dossier || {}).l || 'Dossier') + '</div>' + dossierRows + '</div>' : '')
     + '<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--gm);margin-bottom:6px">Activités</div>' + activitesHtml + '</div>'
     + '<div style="font-size:12px;color:var(--gr);margin-bottom:10px"><strong>Livrable :</strong> ' + esc(m.livrable) + '</div>'
