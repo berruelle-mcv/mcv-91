@@ -529,9 +529,12 @@ LABORO_CONFIG.actus = [
   {date:'Sam',icon:'🎉',titre:'Soirée fidélisation',txt:'La soirée clients du mois dernier a généré 4 200 € de commandes. 18 clients présents, 12 ont repassé commande.'},
   {date:'Sam',icon:'💡',titre:'Idée du moment',txt:'Nina Chevalier propose un pack rentrée sportive : basket + t-shirt + gourde. Réflexion en cours.'},
 ];
+// Lot 3a (18/12/2026, décision de Pascal) : « titre » = intitulé de poste UNIQUE du profil,
+// affiché partout (barre latérale, en-tête, fiche de poste, organigramme). Clés : profil,
+// option ou niveau (règle de js/habillage.js : profil → option → niveau → defaut).
 LABORO_CONFIG.postes = {
   '2NDE': {
-    titre: 'Stagiaire découverte des métiers commerciaux',
+    titre: 'Stagiaire découverte des métiers de la relation client',
     dept: 'Découverte — Showroom & Prospection B2B',
     manager: {nom:'Romain Sauzet', role:'Responsable Showroom & Commercial', couleur:'#6B4FA0', initiales:'RS'},
     pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
@@ -555,7 +558,7 @@ LABORO_CONFIG.postes = {
     conditions: "Stage d'observation et de découverte · Showroom Évry-Courcouronnes (91) · Rattaché(e) à Romain Sauzet"
   },
   'AGEC': {
-    titre: 'Conseiller(ère) de vente',
+    titre: 'Conseiller(ère) de vente — Showroom & E-commerce',
     dept: 'Showroom & E-commerce',
     manager: {nom:'Romain Sauzet', role:'Responsable Showroom & Commercial', couleur:'#6B4FA0', initiales:'RS'},
     pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
