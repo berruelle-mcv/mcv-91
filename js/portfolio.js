@@ -137,7 +137,10 @@ function afficherPortfolioDoc(ud, nom, classe){
                 : estPVOC ? 'Prospecter et valoriser l\'offre commerciale'
                 : 'Animer et gérer l\'espace commercial / Prospecter et valoriser l\'offre commerciale';
 
-  const epreuves = [
+  // Lot 4b (18/12/2026) : épreuves lues dans DIPLOME.epreuves (profil.js) ; liste ci-dessous = repli (lot 6)
+  const optionPortfolio = estAGEC ? 'AGEC' : estPVOC ? 'PVOC' : (optProfil || null);
+  const epreuvesDiplome = (typeof epreuvesPortfolio === 'function') ? epreuvesPortfolio(optionPortfolio) : null;
+  const epreuves = epreuvesDiplome || [
     { code:'E31', titre:'Vente-conseil (bloc 1 · Conseiller et vendre)', coef:'Coef. 3', groupes:['G1'] },
     { code:'E32', titre:'Suivi des ventes (bloc 2 · Suivre les ventes)', coef:'Coef. 2', groupes:['G2'] },
     { code:'E33', titre:'Fidélisation de la clientèle et développement de la relation client (bloc 3)', coef:'Coef. 3', groupes:['G3'] },

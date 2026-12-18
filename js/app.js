@@ -279,7 +279,8 @@ function calcScoreDetail(ud){
     const mis=MISSIONS.find(x=>x.id===m.id);
     if(!mis)return;
     const g=mis.comp.startsWith('C1')?'C1':mis.comp.startsWith('C2')?'C2':mis.comp.startsWith('C3')?'C3':mis.comp.startsWith('ACC')?'ACC':'G4';
-    const c=coefs[g]||1;
+    // Lot 4b (18/12/2026) : poids = coef de l'épreuve du bloc de la mission, lu dans DIPLOME.epreuves (profil.js)
+    const c=(typeof coefMission==='function')?coefMission(mis.comp):(coefs[g]||1);
     sw+=m.score*c;wt+=c;nb++;
   });
   const moyenne=wt?sw/wt:0;                                   // moyenne pondérée /20

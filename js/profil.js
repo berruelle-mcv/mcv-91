@@ -36,6 +36,14 @@
 //   blocDeLOption(option)            → bloc 4 de l'option (ex. AGEC → G4A, filtre C4A), ou null
 //   competenceVisiblePourOption(code, option) → false pour une compétence « bloc entier » réservée
 //                                      à une autre option (G4A pour un élève PVOC…) ; true sinon
+//
+//   Lot 4b (18/12/2026) — épreuves (DIPLOME.epreuves). Le moteur ne connaît AUCUN nom d'épreuve
+//   ni AUCUN coefficient : chaque diplôme décrit les siens.
+//   coefMission(comp)        → poids d'une mission dans le score LABORO : coef de l'épreuve du bloc
+//                              de la mission (bloc trouvé par le préfixe « filtre » le plus long) ;
+//                              compétence transversale : son « coef » ; sinon 1
+//   epreuvesPortfolio(option)→ [{code, titre, coef (texte), groupes}] pour le portfolio, ou null
+//   epreuvesAccueil()        → [{code, titre, coef, contenu}] des épreuves qui ont un « titre_court »
 // ================================================
 (function(){
   function lireDiplome(){
@@ -148,6 +156,63 @@
     var D = lireDiplome();
     var reservee = D ? ((blocParId(D, code) || {}).option || null) : (ANCIEN_OPTION_BLOC[code] || null);
     return reservee ? option === reservee : true;
+  };
+
+  // ── Lot 4b : épreuves (voir l'en-tête) ──
+  function blocDeMission(D, comp){
+    var c = String(comp || ''), best = null;
+    (D.blocs || []).forEach(function(b){
+      if(b.filtre && c.indexOf(b.filtre) === 0 && (!best || b.filtre.length > best.filtre.length)) best = b;
+    });
+    return best;
+  }
+  function blocsDeLEpreuve(e){
+    var l = (e.blocs || []).slice(), bpo = e.blocs_par_option || {};
+    Object.keys(bpo).forEach(function(k){ (bpo[k] || []).forEach(function(b){ if(l.indexOf(b) < 0) l.push(b); }); });
+    return l;
+  }
+  function epreuveDuBloc(D, blocId){
+    var es = D.epreuves || [];
+    for(var i = 0; i < es.length; i++){ if(blocsDeLEpreuve(es[i]).indexOf(blocId) >= 0) return es[i]; }
+    return null;
+  }
+  function ancienCoef(comp){   // repli si diplome.js absent : ancienne pondération de app.js
+    var c = String(comp || '');
+    return c.indexOf('C1') === 0 ? 3 : c.indexOf('C2') === 0 ? 2 : c.indexOf('C3') === 0 ? 3 : c.indexOf('ACC') === 0 ? 1 : 4;
+  }
+  window.coefMission = function(comp){
+    var D = lireDiplome();
+    if(!D) return ancienCoef(comp);
+    var c = String(comp || '');
+    var b = blocDeMission(D, c);
+    if(b){ var e = epreuveDuBloc(D, b.id); if(e && typeof e.coef === 'number') return e.coef; }
+    var ts = D.transversales || [];
+    for(var i = 0; i < ts.length; i++){
+      if(c === ts[i].code || c.indexOf(ts[i].code) === 0) return typeof ts[i].coef === 'number' ? ts[i].coef : 1;
+    }
+    return 1;
+  };
+  window.epreuvesPortfolio = function(option){
+    var D = lireDiplome();
+    if(!D || !Array.isArray(D.epreuves) || !D.epreuves.length) return null;
+    return D.epreuves.map(function(e){
+      var groupes, titre = e.label, bpo = e.blocs_par_option;
+      if(bpo){
+        var dansOptions = {};
+        Object.keys(bpo).forEach(function(k){ (bpo[k] || []).forEach(function(b){ dansOptions[b] = 1; }); });
+        var communs = (e.blocs || []).filter(function(b){ return !dansOptions[b]; });
+        groupes = (option && bpo[option]) ? bpo[option].concat(communs) : (e.blocs || []).slice();
+        var libelles = groupes.map(function(id){ return (blocParId(D, id) || {}).label; }).filter(Boolean);
+        if(libelles.length) titre = libelles.join(' / ');
+      } else groupes = (e.blocs || []).slice();
+      return { code: e.id, titre: titre, coef: String(e.texte_coef || 'Coef. {coef}').replace('{coef}', e.coef), groupes: groupes };
+    });
+  };
+  window.epreuvesAccueil = function(){
+    var D = lireDiplome();
+    if(!D || !Array.isArray(D.epreuves)) return null;
+    return D.epreuves.filter(function(e){ return e.titre_court; })
+      .map(function(e){ return { code: e.id, titre: e.titre_court, coef: e.coef, contenu: e.contenu || '' }; });
   };
 
   function autoVerification(){

@@ -212,9 +212,21 @@ function startOb(){
   if(ob3){
     let msg='';
     if(estTermOb){
+      // Lot 4b (18/12/2026) : épreuves présentées lues dans DIPLOME.epreuves (titre_court, coef, contenu)
+      const epAcc=(typeof epreuvesAccueil==='function')?epreuvesAccueil():null;
+      const couleursOb=['var(--th-accent)','var(--th-second)','var(--th-fonce)'];
+      const etapesEp=(epAcc&&epAcc.length)?epAcc.map(function(e,i){
+        return `
+        <div class="ob-step"><div class="ob-step-n" style="background:${couleursOb[i%couleursOb.length]};color:#fff">${e.code}</div><div>
+          <div class="ob-step-t">Sous-épreuve ${e.code} — ${e.titre} <span style="font-size:10px;opacity:.7">coef. ${e.coef}</span></div>
+          <div class="ob-step-d">${e.contenu}</div>
+        </div></div>`;
+      }).join('')+`
+      `:null;
       msg=`<div class="ob-h1">Prêt(e) pour les CCF ?</div>
       <div class="ob-sub">Cette année, tu passes tes épreuves de certification. LABORO t'y prépare directement.</div>
       <div class="ob-steps">
+${etapesEp!==null?etapesEp:`
         <div class="ob-step"><div class="ob-step-n" style="background:var(--th-accent);color:#fff">E31</div><div>
           <div class="ob-step-t">Sous-épreuve E31 — Conseiller et vendre <span style="font-size:10px;opacity:.7">coef. 3</span></div>
           <div class="ob-step-d">Veille commerciale · Réalisation de la vente · Exécution de la vente · Communication</div>
@@ -227,7 +239,7 @@ function startOb(){
           <div class="ob-step-t">Sous-épreuve E33 — Développer la relation client <span style="font-size:10px;opacity:.7">coef. 3</span></div>
           <div class="ob-step-d">Information client · Actions de fidélisation · Évaluation</div>
         </div></div>
-      </div>
+`}      </div>
       <div style="background:var(--th-fond,#F8FAFF);border-radius:10px;padding:12px 16px;margin-top:10px;font-size:12px;color:#374151">
         💡 <strong>Ton portfolio LABORO</strong> reprend exactement les compétences et critères des grilles CCF. Génère-le depuis ton espace avant chaque épreuve.
       </div>`;
