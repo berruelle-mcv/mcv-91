@@ -523,6 +523,7 @@ LABORO_CONFIG.postes = {
   },
   'AGEC': {
     titre: 'Conseiller(ère) de vente — Showroom & E-commerce',
+    couleur_vous: '#1D9E75',   // lot 6b : couleur de « Vous » dans l'organigramme
     dept: 'Showroom & E-commerce',
     manager: {nom:'Romain Sauzet', role:'Responsable Showroom & Commercial', couleur:'#6B4FA0', initiales:'RS'},
     pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
@@ -547,6 +548,7 @@ LABORO_CONFIG.postes = {
   },
   'PVOC': {
     titre: 'Commercial(e) terrain',
+    couleur_vous: '#0891B2',   // lot 6b : couleur de « Vous » dans l'organigramme
     dept: 'Prospection & Vente B2B',
     manager: {nom:'Nina Chevalier', role:'Responsable Commercial B2B', couleur:'#0891B2', initiales:'NC'},
     pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
