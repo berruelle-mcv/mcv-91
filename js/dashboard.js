@@ -103,7 +103,10 @@ function setAccentColor(classe){
   r.style.setProperty('--bm',  c.cm);
   const badge = document.getElementById('tb-lvl');
   const labels = {'2nde':'2nde Pro','1ere-AGEC':'1ère AGEC','1ere-PVOC':'1ère PVOC','Term-AGEC':'Term. AGEC','Term-PVOC':'Term. PVOC','enseignant':'Enseignant'};
-  if(badge){ badge.textContent = labels[classe] || ((typeof libelleNiveauUnivers === 'function') && libelleNiveauUnivers(classe)) || classe; badge.style.background = c.c1; badge.style.color = '#fff'; badge.style.fontWeight = '700'; badge.style.letterSpacing = '.03em'; }
+  // Lot 4d : texte du badge lu dans data/univers.js (niveaux[].badge, sinon niveaux[].label)
+  const nivBadge = ((getCfg().niveaux) || []).find(function(n){ return n && n.id === classe; });
+  const texteBadge = (nivBadge && (nivBadge.badge || nivBadge.label)) || labels[classe] || classe;
+  if(badge){ badge.textContent = texteBadge; badge.style.background = c.c1; badge.style.color = '#fff'; badge.style.fontWeight = '700'; badge.style.letterSpacing = '.03em'; }
 }
 
 
@@ -506,8 +509,9 @@ function renderActus(){
     : done.length === 0
     ? {icon:'🚀', titre:'Bienvenue chez '+getNomCourt()+' !', texte:'Ta première mission t\'attend. Lis bien la ressource avant de répondre — elle contient tout ce qu\'il faut savoir.', color:'#FEF3C7', border:'#D97706'}
     : done.length < 5
-    ? {icon:'💪', titre:'Bonne lancée !', texte:'Tu as complété '+done.length+' mission(s). Chaque mission validée fait progresser tes compétences CCF.', color:'var(--th-fond)', border:'var(--th-second)'}
-    : {icon:'⭐', titre:'Progression solide', texte:done.length+' missions complétées. Ton dossier CCF se construit automatiquement. Vise le niveau Professionnel compétent !', color:'#EDE9FE', border:'#7B2FBE'};
+    // Lot 4d (décision de Pascal, 18/12/2026) : texte neutre, sans « CCF » (pas de CCF en 2nde ni dans tous les diplômes)
+    ? {icon:'💪', titre:'Bonne lancée !', texte:'Tu as complété '+done.length+' mission(s). Chaque mission validée fait progresser tes compétences.', color:'var(--th-fond)', border:'var(--th-second)'}
+    : {icon:'⭐', titre:'Progression solide', texte:done.length+' missions complétées. Ton dossier de compétences se construit automatiquement. Vise le niveau Professionnel compétent !', color:'#EDE9FE', border:'#7B2FBE'};
 
   // Agenda mensuel (un message par mois, janvier -> décembre) : LABORO_CONFIG.agenda, sinon pas d'agenda
   const agendas = (getCfg().agenda && getCfg().agenda.length === 12) ? getCfg().agenda : null;

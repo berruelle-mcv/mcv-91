@@ -213,78 +213,62 @@ function startOb(){
   const ob3=document.getElementById('ob3');
   if(ob3){
     let msg='';
-    // Lot 4b/4c (18/12/2026) : épreuves présentées lues dans DIPLOME.epreuves (titre_court, coef, contenu).
-    // Un diplôme qui n'en déclare aucune n'a pas cet écran en dernière année (accueil habituel).
+    // Lot 4d (18/12/2026) : textes de l'écran 3 lus dans data/univers.js (LABORO_CONFIG.accueil, règle
+    // profil → option → niveau → defaut) ; le moteur ne garde que les 3 mises en page et des textes neutres.
+    // Épreuves présentées : data/diplome.js (titre_court, coef, contenu). Un diplôme sans épreuve à
+    // présenter n'a pas l'écran « épreuves » ; le conseil « portfolio » n'apparaît que si le profil en a un.
     const epAcc=(typeof epreuvesAccueil==='function')?epreuvesAccueil():null;
     const pfAccueil=(typeof profilChamp==='function')?profilChamp(cls,'portfolio'):undefined;
-    if(estTermOb && (epAcc===null || epAcc.length>0)){
+    const vAcc={nom_court:getNomCourt()};
+    const tAcc=function(t){ return (typeof remplirTexte==='function')?remplirTexte(t,vAcc):String(t==null?'':t).replace(/\{nom_court\}/g,getNomCourt()); };
+    const NEUTRE_DECOUVERTE={modele:'decouverte',surtitre:"Mode d'emploi",titre:'Comment ça fonctionne ?',sous_titre:'3 étapes simples pour chaque mission.',etapes:[
+      {titre:'📚 Tu apprends la notion',texte:"Chaque mission commence par une ressource courte. Lis-la — elle contient tout ce qu'il faut savoir."},
+      {titre:'✍️ Tu réponds aux questions',texte:"Des situations réelles chez {nom_court} — tu observes, tu identifies, tu complètes. C'est guidé."},
+      {titre:'⭐ Tu progresses',texte:'Ton enseignant valide tes réponses. Tu montes en compétences et tu débloques de nouvelles missions.'}]};
+    const NEUTRE_EPREUVES={modele:'epreuves',titre:'Prêt(e) pour tes épreuves ?',sous_titre:"Cette année, tu passes les épreuves de ton diplôme. LABORO t'y prépare directement.",prefixe_epreuve:'Épreuve',
+      conseil_portfolio:'<strong>Ton portfolio LABORO</strong> reprend les compétences que tu as travaillées. Génère-le depuis ton espace avant chaque épreuve.'};
+    let acc=(typeof habillagePour==='function')?habillagePour(getCfg().accueil,cls):null;
+    if(!acc) acc=(estTermOb && epAcc && epAcc.length) ? NEUTRE_EPREUVES : NEUTRE_DECOUVERTE;
+    if(acc.modele==='epreuves' && !(epAcc && epAcc.length)) acc=NEUTRE_DECOUVERTE;   // aucune épreuve à présenter
+    const etapesAcc=Array.isArray(acc.etapes)?acc.etapes:[];
+    if(acc.modele==='epreuves'){
       const couleursOb=['var(--th-accent)','var(--th-second)','var(--th-fonce)'];
-      const etapesEp=(epAcc&&epAcc.length)?epAcc.map(function(e,i){
+      const etapesEp=epAcc.map(function(e,i){
         return `
         <div class="ob-step"><div class="ob-step-n" style="background:${couleursOb[i%couleursOb.length]};color:#fff">${e.code}</div><div>
-          <div class="ob-step-t">Sous-épreuve ${e.code} — ${e.titre} <span style="font-size:10px;opacity:.7">coef. ${e.coef}</span></div>
+          <div class="ob-step-t">${tAcc(acc.prefixe_epreuve||'Épreuve')} ${e.code} — ${e.titre} <span style="font-size:10px;opacity:.7">coef. ${e.coef}</span></div>
           <div class="ob-step-d">${e.contenu}</div>
         </div></div>`;
       }).join('')+`
-      `:null;
-      msg=`<div class="ob-h1">Prêt(e) pour les CCF ?</div>
-      <div class="ob-sub">Cette année, tu passes tes épreuves de certification. LABORO t'y prépare directement.</div>
+      `;
+      msg=`<div class="ob-h1">${tAcc(acc.titre)}</div>
+      <div class="ob-sub">${tAcc(acc.sous_titre)}</div>
       <div class="ob-steps">
-${etapesEp!==null?etapesEp:`
-        <div class="ob-step"><div class="ob-step-n" style="background:var(--th-accent);color:#fff">E31</div><div>
-          <div class="ob-step-t">Sous-épreuve E31 — Conseiller et vendre <span style="font-size:10px;opacity:.7">coef. 3</span></div>
-          <div class="ob-step-d">Veille commerciale · Réalisation de la vente · Exécution de la vente · Communication</div>
-        </div></div>
-        <div class="ob-step"><div class="ob-step-n" style="background:var(--th-second);color:#fff">E32</div><div>
-          <div class="ob-step-t">Sous-épreuve E32 — Suivre les ventes <span style="font-size:10px;opacity:.7">coef. 2</span></div>
-          <div class="ob-step-d">Suivi commande · Services associés · Réclamations · Satisfaction client</div>
-        </div></div>
-        <div class="ob-step"><div class="ob-step-n" style="background:var(--th-fonce);color:#fff">E33</div><div>
-          <div class="ob-step-t">Sous-épreuve E33 — Développer la relation client <span style="font-size:10px;opacity:.7">coef. 3</span></div>
-          <div class="ob-step-d">Information client · Actions de fidélisation · Évaluation</div>
-        </div></div>
-`}      </div>
-      ${pfAccueil===false?'':`<div style="background:var(--th-fond,#F8FAFF);border-radius:10px;padding:12px 16px;margin-top:10px;font-size:12px;color:#374151">
-        💡 <strong>Ton portfolio LABORO</strong> reprend exactement les compétences et critères des grilles CCF. Génère-le depuis ton espace avant chaque épreuve.
+${etapesEp}      </div>
+      ${(pfAccueil===false||!acc.conseil_portfolio)?'':`<div style="background:var(--th-fond,#F8FAFF);border-radius:10px;padding:12px 16px;margin-top:10px;font-size:12px;color:#374151">
+        💡 ${tAcc(acc.conseil_portfolio)}
       </div>`}`;
-    } else if(est1ereOb){
-      msg=`<div class="ob-h1">Comment ça fonctionne ?</div>
-      <div class="ob-sub">Tu connais déjà les bases. Cette année on va plus loin — missions plus complexes, contextes B2B, gestion de la relation client.</div>
-      <div class="ob-steps">
-        <div class="ob-step"><div class="ob-step-n" style="background:var(--th-accent);color:#fff">1</div><div>
-          <div class="ob-step-t">📚 Lis la ressource</div>
-          <div class="ob-step-d">Chaque mission inclut la méthode. Lis-la avant d'agir — même si tu penses connaître.</div>
-        </div></div>
-        <div class="ob-step"><div class="ob-step-n" style="background:var(--th-second);color:#fff">2</div><div>
-          <div class="ob-step-t">✍️ Produis en autonomie</div>
-          <div class="ob-step-d">Les questions de 1ère demandent de vrais arguments, des calculs, des analyses. Pas de QCM.</div>
-        </div></div>
-        <div class="ob-step"><div class="ob-step-n" style="background:var(--th-fonce);color:#fff">3</div><div>
-          <div class="ob-step-t">⭐ Progresse et monte en compétences</div>
-          <div class="ob-step-d">Ton score et ton niveau de maîtrise sont suivis par ton enseignant. Vise le niveau Professionnel compétent ou Professionnel performant.</div>
-        </div></div>
+    } else if(acc.modele==='etapes'){
+      const couleursEt=['var(--th-accent)','var(--th-second)','var(--th-fonce)'];
+      msg=`<div class="ob-h1">${tAcc(acc.titre)}</div>
+      <div class="ob-sub">${tAcc(acc.sous_titre)}</div>
+      <div class="ob-steps">`+etapesAcc.map(function(e,i){ return `
+        <div class="ob-step"><div class="ob-step-n" style="background:${couleursEt[i%couleursEt.length]};color:#fff">${i+1}</div><div>
+          <div class="ob-step-t">${tAcc(e.titre)}</div>
+          <div class="ob-step-d">${tAcc(e.texte)}</div>
+        </div></div>`; }).join('')+`
       </div>`;
     } else {
-      // 2nde
-      msg=`<div style="font-size:11px;font-weight:700;color:var(--th-second);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Mode d'emploi</div>
-      <div style="font-size:22px;font-weight:900;color:var(--th-fonce);margin-bottom:6px">Comment ça fonctionne ?</div>
-      <div style="font-size:13px;color:#6B7280;margin-bottom:20px">3 étapes simples pour chaque mission.</div>
-      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:8px">
+      const couleursDc=['var(--th-fonce)','var(--th-accent)','var(--th-principal)'];
+      msg=`<div style="font-size:11px;font-weight:700;color:var(--th-second);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">${tAcc(acc.surtitre||'')}</div>
+      <div style="font-size:22px;font-weight:900;color:var(--th-fonce);margin-bottom:6px">${tAcc(acc.titre)}</div>
+      <div style="font-size:13px;color:#6B7280;margin-bottom:20px">${tAcc(acc.sous_titre)}</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:8px">`+etapesAcc.map(function(e,i){ return `
         <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:#F8FAFF;border-radius:12px;border:1px solid var(--th-ciel)">
-          <div style="width:34px;height:34px;background:var(--th-fonce);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0">1</div>
-          <div><div style="font-size:13px;font-weight:800;color:var(--th-fonce);margin-bottom:3px">📚 Tu apprends la notion</div>
-          <div style="font-size:12px;color:#6B7280;line-height:1.5">Chaque mission commence par une ressource courte. Lis-la — elle contient tout ce qu'il faut savoir.</div></div>
-        </div>
-        <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:#F8FAFF;border-radius:12px;border:1px solid var(--th-ciel)">
-          <div style="width:34px;height:34px;background:var(--th-accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0">2</div>
-          <div><div style="font-size:13px;font-weight:800;color:var(--th-fonce);margin-bottom:3px">✍️ Tu réponds aux questions</div>
-          <div style="font-size:12px;color:#6B7280;line-height:1.5">Des situations réelles chez ${getNomCourt()} — tu observes, tu identifies, tu complètes. C'est guidé.</div></div>
-        </div>
-        <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:#F8FAFF;border-radius:12px;border:1px solid var(--th-ciel)">
-          <div style="width:34px;height:34px;background:var(--th-principal);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0">3</div>
-          <div><div style="font-size:13px;font-weight:800;color:var(--th-fonce);margin-bottom:3px">⭐ Tu progresses</div>
-          <div style="font-size:12px;color:#6B7280;line-height:1.5">Ton enseignant valide tes réponses. Tu montes en compétences et tu débloques de nouvelles missions.</div></div>
-        </div>
+          <div style="width:34px;height:34px;background:${couleursDc[i%couleursDc.length]};border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0">${i+1}</div>
+          <div><div style="font-size:13px;font-weight:800;color:var(--th-fonce);margin-bottom:3px">${tAcc(e.titre)}</div>
+          <div style="font-size:12px;color:#6B7280;line-height:1.5">${tAcc(e.texte)}</div></div>
+        </div>`; }).join('')+`
       </div>`;
     }
     const wrapStart='<div style="background:#fff;border-radius:16px;padding:28px 32px;max-width:560px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.15)">';

@@ -395,19 +395,28 @@ function updateFiltreComp() {
   if (pr && Array.isArray(pr.filtres) && pr.filtres.length) {
     const connus = {};
     optionsCommunes.concat([optionAGEC, optionPVOC, optionACC]).forEach(o => { if (o.v) connus[o.v] = o; });
+    // Lot 4d (18/12/2026) : intitulés lus d'abord dans le diplôme (blocs[].libelle_menu, sinon label ;
+    // transversales[].label) — un autre diplôme qui utiliserait aussi les codes C1, C2… n'hérite plus
+    // des intitulés du Bac Pro MCV. Les intitulés ci-dessus ne servent plus que de repli.
     const libelleDiplome = function(code){
       const D = (typeof DIPLOME !== 'undefined' && DIPLOME) || {};
       const b = (D.blocs || []).find(x => x.filtre === code);
-      if (b) return b.label;
+      if (b) return b.libelle_menu || b.label;
       const t = (D.transversales || []).find(x => x.code === code);
-      return t ? t.label : code;
+      return t ? t.label : null;
     };
-    options = [optionsCommunes[0]].concat(pr.filtres.map(code => connus[code] || { v: code, l: libelleDiplome(code) }));
+    options = [optionsCommunes[0]].concat(pr.filtres.map(code => { const l = libelleDiplome(code); return l ? { v: code, l: l } : (connus[code] || { v: code, l: code }); }));
   } else {
     if (is2nde)         { options.push(optionACC); }
     if (isAGEC)         { options.push(optionAGEC); }
     if (isPVOC)         { options.push(optionPVOC); }
-    if (isEns) {
+    if (isEns && typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.blocs)) {
+      // Lot 4d : enseignant → blocs puis compétences transversales du diplôme qui ont des missions
+      const aMissions = function(prefixe){ return typeof MISSIONS !== 'undefined' && MISSIONS.some(function(m){ return m.comp && m.comp.indexOf(prefixe) === 0; }); };
+      options = [optionsCommunes[0]]
+        .concat(DIPLOME.blocs.filter(function(b){ return b.filtre && aMissions(b.filtre); }).map(function(b){ return { v: b.filtre, l: b.libelle_menu || b.label }; }))
+        .concat((DIPLOME.transversales || []).filter(function(t){ return aMissions(t.code); }).map(function(t){ return { v: t.code, l: t.label }; }));
+    } else if (isEns) {
       // Enseignant : seulement les blocs qui existent dans cette plateforme (15/10/2026)
       const existe = function(prefixe){ return typeof MISSIONS !== 'undefined' && MISSIONS.some(function(m){ return m.comp && m.comp.indexOf(prefixe) === 0; }); };
       if (existe('C4A')) options.push(optionAGEC);

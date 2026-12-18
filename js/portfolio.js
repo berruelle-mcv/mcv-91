@@ -17,7 +17,9 @@ async function genererPortfolio(){
   const pfChamp = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'portfolio') : undefined;
   const pfEst2nde = (pfChamp !== undefined) ? (pfChamp === false) : (pfNiveau ? pfNiveau === '2nde' : pfAncien2nde);
   if(pfEst2nde && CU.classe!=='enseignant'){
-    alert('Le portfolio CCF sera disponible à partir de la 1ère. En 2nde, tu découvres les trois univers (accueil, vente, prospection) : ta progression est enregistrée et nourrira ton portfolio plus tard.');
+    // Lot 4d : texte lu dans data/univers.js (portfolio_indisponible, règle profil → option → niveau → defaut)
+    const txtPf = (typeof habillagePour === 'function') ? habillagePour(getCfg().portfolio_indisponible, CU.classe) : null;
+    alert(txtPf || 'Le portfolio n\'est pas prévu à ton niveau. Ta progression est enregistrée.');
     return;
   }
   const token = localStorage.getItem('laboro_token');
@@ -199,6 +201,14 @@ function afficherPortfolioDoc(ud, nom, classe){
       + ' Positionnement global : '+posGlobal+'.'
     : 'Le parcours de '+nom+' est en cours de constitution. Les premières missions permettront d\'établir le positionnement.';
 
+  // Lot 4d (décision de Pascal, 18/12/2026) : un élève dont le profil n'a pas de portfolio (ex. 2nde)
+  // reçoit une « Fiche de suivi de l'élève » (même contenu, sans la mention des grilles CCF).
+  const sansPortfolio = (typeof profilChamp === 'function') && profilChamp(classe, 'portfolio') === false;
+  const titreDoc = sansPortfolio ? 'Fiche de suivi de l\'élève' : 'Portfolio d\'activités professionnelles';
+  // La mention « aligné grilles CCF » seulement si le diplôme a des épreuves en CCF (data/diplome.js, mode)
+  const diplomeCCF = !(typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.epreuves)) || DIPLOME.epreuves.some(function(e){ return e.mode === 'CCF'; });
+  const titrePositionnement = (sansPortfolio || !diplomeCCF) ? 'Positionnement par compétence' : 'Positionnement par compétence — aligné grilles CCF';
+
   // Date du jour
   const dateJour = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 
@@ -217,7 +227,7 @@ function afficherPortfolioDoc(ud, nom, classe){
     // En-tête
     + '<div style="background:linear-gradient(135deg,var(--th-fonce),var(--th-accent));padding:22px 26px;color:#fff;display:flex;justify-content:space-between;align-items:flex-start">'
     + '<div>'
-    + '<div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Portfolio d\'activités professionnelles</div>'
+    + '<div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">'+titreDoc+'</div>'
     + '<div style="font-size:20px;font-weight:900">'+nom+'</div>'
     + '<div style="font-size:11px;color:rgba(255,255,255,.75);margin-top:3px">'+(classe||'Bac Pro MCV')+' · '+String(getNomEntreprise()).replace(/&/g,'&amp;')+' · '+dateJour+'</div>'
     + '</div>'
@@ -228,7 +238,7 @@ function afficherPortfolioDoc(ud, nom, classe){
     + '</div>'
     // Corps
     + '<div style="padding:24px 26px">'
-    + '<div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px">Positionnement par compétence — aligné grilles CCF</div>'
+    + '<div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px">'+titrePositionnement+'</div>'
     + epreuvesHtml
     // Missions validées
     + '<div style="margin-top:8px;margin-bottom:16px">'
