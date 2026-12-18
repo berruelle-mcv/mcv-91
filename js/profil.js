@@ -44,6 +44,15 @@
 //                              compétence transversale : son « coef » ; sinon 1
 //   epreuvesPortfolio(option)→ [{code, titre, coef (texte), groupes}] pour le portfolio, ou null
 //   epreuvesAccueil()        → [{code, titre, coef, contenu}] des épreuves qui ont un « titre_court »
+//
+//   Lot 4c (18/12/2026) — ce que le moteur testait encore en dur (« 2nde », « Terminale ») :
+//   profilChamp(classe, champ) → valeur d'un champ du PROFIL (portfolio, reflexivite, prepa_e2…)
+//                                ou undefined si la classe n'est pas un profil (l'appelant reprend
+//                                alors son ancien test)
+//   estDerniereAnnee(classe)   → true si le NIVEAU du profil porte « derniere_annee: true »
+//                                (dernière année du cursus : Terminale du Bac Pro, 2e année de CAP…) ;
+//                                niveau sans cette marque → ancienne règle (niveau « term »)
+//   libelleNiveauUnivers(id)   → libellé du profil dans LABORO_CONFIG.niveaux (data/univers.js), ou null
 // ================================================
 (function(){
   function lireDiplome(){
@@ -215,6 +224,34 @@
       .map(function(e){ return { code: e.id, titre: e.titre_court, coef: e.coef, contenu: e.contenu || '' }; });
   };
 
+  // ── Lot 4c (voir l'en-tête) ──
+  function profilExactLocal(classe){
+    var D = lireDiplome();
+    if(!D || !Array.isArray(D.profils) || classe == null) return null;
+    for(var i = 0; i < D.profils.length; i++){ if(D.profils[i].id === classe) return D.profils[i]; }
+    return null;
+  }
+  window.profilChamp = function(classe, champ){
+    var p = profilExactLocal(classe);
+    return (p && Object.prototype.hasOwnProperty.call(p, champ)) ? p[champ] : undefined;
+  };
+  window.estDerniereAnnee = function(classe){
+    var D = lireDiplome(), p = profilExactLocal(classe);
+    if(D && p){
+      var nivs = Array.isArray(D.niveaux) ? D.niveaux : [];
+      for(var i = 0; i < nivs.length; i++){
+        if(nivs[i].id === p.niveau && typeof nivs[i].derniere_annee === 'boolean') return nivs[i].derniere_annee;
+      }
+      return p.niveau === 'term';
+    }
+    return window.profilNiveau(classe) === 'term';
+  };
+  window.libelleNiveauUnivers = function(id){
+    var nivs = lireConfig().niveaux || [];
+    for(var i = 0; i < nivs.length; i++){ if(nivs[i] && nivs[i].id === id && nivs[i].label) return nivs[i].label; }
+    return null;
+  };
+
   function autoVerification(){
     var D = lireDiplome();
     if(!D){ console.info('[PROFIL] data/diplome.js absent : anciens tests utilisés partout.'); return; }
@@ -228,8 +265,10 @@
       n++;
       var o1 = window.profilOption(c), o0 = ancienneOption(c);
       var v1 = window.profilNiveau(c), v0 = ancienNiveau(c);
-      if(o1 !== o0) ecarts.push('« ' + c + ' » option : ' + o1 + ' (diplôme) ≠ ' + o0 + ' (ancien)');
-      if(v1 !== v0) ecarts.push('« ' + c + ' » niveau : ' + v1 + ' (diplôme) ≠ ' + v0 + ' (ancien)');
+      // Lot 4c : un nouveau diplôme peut avoir des niveaux/options que les anciens tests du Bac Pro
+      // ne connaissent pas (ancien = null) : ce n'est pas une anomalie, on ne le signale pas.
+      if(o1 !== o0 && o0 !== null) ecarts.push('« ' + c + ' » option : ' + o1 + ' (diplôme) ≠ ' + o0 + ' (ancien)');
+      if(v1 !== v0 && v0 !== null) ecarts.push('« ' + c + ' » niveau : ' + v1 + ' (diplôme) ≠ ' + v0 + ' (ancien)');
     });
     if(ecarts.length) console.warn('[PROFIL] ⚠️ ' + ecarts.length + ' écart(s) entre diplome.js et les anciens tests :\n- ' + ecarts.join('\n- '));
     else console.info('[PROFIL] ✅ ' + n + ' classes vérifiées : diplome.js donne les mêmes résultats que les anciens tests');

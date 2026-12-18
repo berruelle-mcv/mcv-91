@@ -93,7 +93,9 @@ function setAccentColor(classe){
   // (2nde / 1ère / Terminale) ; sinon (enseignant, diplome.js absent) → ancien choix.
   const pCouleur = (typeof profilDuDiplome === 'function') ? profilDuDiplome(classe) : null;
   const parNiveau = {'2nde': colors['2nde'], '1ere': colors['1ere-AGEC'], 'term': colors['Term-AGEC']};
-  const c = (pCouleur && parNiveau[pCouleur.niveau]) || colors[classe] || colors['1ere-AGEC'];
+  // Lot 4c : la dernière année du cursus (niveau.derniere_annee) prend la couleur de Terminale
+  const cleNiveau = pCouleur ? ((typeof estDerniereAnnee === 'function' && estDerniereAnnee(classe)) ? 'term' : pCouleur.niveau) : null;
+  const c = (cleNiveau && parNiveau[cleNiveau]) || colors[classe] || colors['1ere-AGEC'];
   const r = document.documentElement;
   r.style.setProperty('--ac1', c.c1);
   r.style.setProperty('--bl',  c.c1);
@@ -101,7 +103,7 @@ function setAccentColor(classe){
   r.style.setProperty('--bm',  c.cm);
   const badge = document.getElementById('tb-lvl');
   const labels = {'2nde':'2nde Pro','1ere-AGEC':'1ère AGEC','1ere-PVOC':'1ère PVOC','Term-AGEC':'Term. AGEC','Term-PVOC':'Term. PVOC','enseignant':'Enseignant'};
-  if(badge){ badge.textContent = labels[classe]||classe; badge.style.background = c.c1; badge.style.color = '#fff'; badge.style.fontWeight = '700'; badge.style.letterSpacing = '.03em'; }
+  if(badge){ badge.textContent = labels[classe] || ((typeof libelleNiveauUnivers === 'function') && libelleNiveauUnivers(classe)) || classe; badge.style.background = c.c1; badge.style.color = '#fff'; badge.style.fontWeight = '700'; badge.style.letterSpacing = '.03em'; }
 }
 
 

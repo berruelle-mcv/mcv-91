@@ -181,7 +181,9 @@ function openMission(id){
   // Question de réflexivité — uniquement P3/P4 et pas en 2nde
   const rfQid=`q_${id}_reflexivite`;
   const rfSaved=savedReps[rfQid]||'';
-  const is2nde = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) === '2nde' : CU.classe === '2nde';
+  // Lot 4c (18/12/2026) : réflexivité prévue ou non pour ce profil (champ reflexivite de data/diplome.js)
+  const rfChamp = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'reflexivite') : undefined;
+  const is2nde = (rfChamp !== undefined) ? (rfChamp === false) : ((typeof profilNiveau === 'function') ? profilNiveau(CU.classe) === '2nde' : CU.classe === '2nde');
   if(!is2nde&&m.reflexivite>0){
     // ── Axe 2 : question de réflexivité précise ou générique selon la mission ──
     const reflexQ={3:"Si tu devais expliquer à un jury professionnel comment tu as traité cette situation, que dirais-tu ? Qu'aurais-tu pu faire différemment ?",4:"En prenant du recul sur cette mission : comment ta pratique a-t-elle évolué ? En quoi cette compétence est-elle transférable à d'autres situations professionnelles ?"};

@@ -93,7 +93,8 @@ function libelleProfil(p){
   if(p.niveau === '2nde') return '📗 2nde' + opt;
   if(p.niveau === '1ere') return '📘 1ère' + opt;
   if(p.niveau === 'term') return '📕 Term.' + opt;
-  return '👤 ' + p.id;
+  // Lot 4c : autre diplôme → libellé du profil dans data/univers.js (ex. « CAP 1re année »)
+  return '👤 ' + ((typeof libelleNiveauUnivers === 'function' && libelleNiveauUnivers(p.id)) || p.id);
 }
 // Vérification au chargement (console). Depuis le lot 3a, les intitulés de poste sont
 // vérifiés par js/habillage.js (préfixe [HABILLAGE]) : ils diffèrent volontairement des anciens.
@@ -206,14 +207,17 @@ function startOb(){
   // Lot 2d-a (12/12/2026) : niveau lu dans data/diplome.js via js/profil.js ;
   // si le niveau est inconnu (profil.js absent, classe hors profils) → anciens tests.
   const nivOb=(typeof profilNiveau==='function')?profilNiveau(cls):null;
-  const estTermOb=nivOb?(nivOb==='term'):cls.includes('Term');
+  // Lot 4c : « dernière année du cursus » lue dans le diplôme (niveau.derniere_annee)
+  const estTermOb=(typeof estDerniereAnnee==='function')?estDerniereAnnee(cls):(nivOb?(nivOb==='term'):cls.includes('Term'));
   const est1ereOb=nivOb?(nivOb==='1ere'):(cls.includes('1ere')||cls.includes('1ère'));
   const ob3=document.getElementById('ob3');
   if(ob3){
     let msg='';
-    if(estTermOb){
-      // Lot 4b (18/12/2026) : épreuves présentées lues dans DIPLOME.epreuves (titre_court, coef, contenu)
-      const epAcc=(typeof epreuvesAccueil==='function')?epreuvesAccueil():null;
+    // Lot 4b/4c (18/12/2026) : épreuves présentées lues dans DIPLOME.epreuves (titre_court, coef, contenu).
+    // Un diplôme qui n'en déclare aucune n'a pas cet écran en dernière année (accueil habituel).
+    const epAcc=(typeof epreuvesAccueil==='function')?epreuvesAccueil():null;
+    const pfAccueil=(typeof profilChamp==='function')?profilChamp(cls,'portfolio'):undefined;
+    if(estTermOb && (epAcc===null || epAcc.length>0)){
       const couleursOb=['var(--th-accent)','var(--th-second)','var(--th-fonce)'];
       const etapesEp=(epAcc&&epAcc.length)?epAcc.map(function(e,i){
         return `
@@ -240,9 +244,9 @@ ${etapesEp!==null?etapesEp:`
           <div class="ob-step-d">Information client · Actions de fidélisation · Évaluation</div>
         </div></div>
 `}      </div>
-      <div style="background:var(--th-fond,#F8FAFF);border-radius:10px;padding:12px 16px;margin-top:10px;font-size:12px;color:#374151">
+      ${pfAccueil===false?'':`<div style="background:var(--th-fond,#F8FAFF);border-radius:10px;padding:12px 16px;margin-top:10px;font-size:12px;color:#374151">
         💡 <strong>Ton portfolio LABORO</strong> reprend exactement les compétences et critères des grilles CCF. Génère-le depuis ton espace avant chaque épreuve.
-      </div>`;
+      </div>`}`;
     } else if(est1ereOb){
       msg=`<div class="ob-h1">Comment ça fonctionne ?</div>
       <div class="ob-sub">Tu connais déjà les bases. Cette année on va plus loin — missions plus complexes, contextes B2B, gestion de la relation client.</div>
@@ -383,8 +387,10 @@ function showApp(){
     : false;
   const nivE2 = profilE2 ? profilNiveau(CU.classe) : null;
   const optE2 = profilE2 ? profilOption(CU.classe) : null;
-  const isTermAgec = !ens && (profilE2 ? (nivE2 === 'term' && optE2 === 'AGEC') : CU.classe.toUpperCase() === 'TERM-AGEC');
-  const isTermPvoc = !ens && (profilE2 ? (nivE2 === 'term' && optE2 === 'PVOC') : CU.classe.toUpperCase() === 'TERM-PVOC');
+  // Lot 4c (18/12/2026) : préparation E2 lue dans le profil (champ prepa_e2 de data/diplome.js)
+  const prepaE2 = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'prepa_e2') : undefined;
+  const isTermAgec = !ens && (prepaE2 !== undefined ? prepaE2 === 'AGEC' : (profilE2 ? (nivE2 === 'term' && optE2 === 'AGEC') : CU.classe.toUpperCase() === 'TERM-AGEC'));
+  const isTermPvoc = !ens && (prepaE2 !== undefined ? prepaE2 === 'PVOC' : (profilE2 ? (nivE2 === 'term' && optE2 === 'PVOC') : CU.classe.toUpperCase() === 'TERM-PVOC'));
   if(niE2) niE2.style.display = isTermAgec ? 'block' : 'none';
   if(niE2Pvoc) niE2Pvoc.style.display = isTermPvoc ? 'block' : 'none';
   // Titre "Préparation examen" visible pour toutes les Terminales
@@ -396,7 +402,9 @@ function showApp(){
   const btnPortfolio = document.getElementById('btn-portfolio-eleve');
   // Lot 2d-a (12/12/2026) : niveau lu via js/profil.js ; si inconnu → ancien test.
   const nivPf = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) : null;
-  const est2ndePf = nivPf ? (nivPf === '2nde') : (CU.classe.toUpperCase() === '2NDE');
+  // Lot 4c : portfolio prévu ou non pour ce profil (champ portfolio de data/diplome.js) ; sinon ancien test
+  const pfChampAuth = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'portfolio') : undefined;
+  const est2ndePf = (pfChampAuth !== undefined) ? (pfChampAuth === false) : (nivPf ? (nivPf === '2nde') : (CU.classe.toUpperCase() === '2NDE'));
   if(btnPortfolio) btnPortfolio.style.display = (!ens && est2ndePf) ? 'none' : '';
   // Visibilité nav enseignant
   const niMdj = document.getElementById('ni-mdj');

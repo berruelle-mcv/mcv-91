@@ -13,7 +13,9 @@ async function genererPortfolio(){
   // Lot 2c (12/12/2026) : niveau lu via js/profil.js, repli sur l'ancien test
   const pfAncien2nde = !!(CU.classe && CU.classe.toUpperCase()==='2NDE');
   const pfNiveau = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) : null;
-  const pfEst2nde = pfNiveau ? pfNiveau === '2nde' : pfAncien2nde;
+  // Lot 4c : portfolio prévu ou non pour ce profil (champ portfolio de data/diplome.js) ; sinon ancien test
+  const pfChamp = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'portfolio') : undefined;
+  const pfEst2nde = (pfChamp !== undefined) ? (pfChamp === false) : (pfNiveau ? pfNiveau === '2nde' : pfAncien2nde);
   if(pfEst2nde && CU.classe!=='enseignant'){
     alert('Le portfolio CCF sera disponible à partir de la 1ère. En 2nde, tu découvres les trois univers (accueil, vente, prospection) : ta progression est enregistrée et nourrira ton portfolio plus tard.');
     return;

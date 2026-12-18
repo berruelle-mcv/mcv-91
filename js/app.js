@@ -72,7 +72,8 @@ function getMsg(classe,poste){
   const att=missions.filter(x=>x.status==='att').length;
   const moy=done>0?Math.round(missions.filter(x=>x.status==='done'&&x.score!=null).reduce((s,x)=>s+x.score,0)/done*10)/10:0;
   const pr=profilApp(classe);
-  const isTerminale = pr ? pr.niveau==='term' : String(classe||'').includes('Term');
+  // Lot 4c : « dernière année du cursus » lue dans le diplôme (niveau.derniere_annee)
+  const isTerminale = (typeof estDerniereAnnee==='function') ? estDerniereAnnee(classe) : (pr ? pr.niveau==='term' : String(classe||'').includes('Term'));
   const sprintFinal=isTerminale&&m>=2; // mars à décembre en Terminale
   const R=getResp(), T=getTutrice();
   const valeurs={ nom_court:getNomCourt(), resp_nom:R.nom, resp_poste:R.poste, tutrice_nom:T.nom, tutrice_poste:T.poste, att:att, moy:moy, done:done };
