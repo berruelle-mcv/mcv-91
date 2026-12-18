@@ -86,7 +86,7 @@ const DIPLOME = {
 
   // Compétences hors blocs d'épreuve
   transversales: [
-    { code: "ACC", label: "Accueil — Seconde", profils: ["2nde"] }
+    { code: "ACC", label: "Accueil — Seconde", profils: ["2nde"], coef: 1 }   // coef : poids dans le score LABORO (lot 4b)
   ],
 
   // Paliers des missions. Le palier 4 n'apparaît que dans les listes de Terminale.
@@ -98,11 +98,17 @@ const DIPLOME = {
 
   // Épreuves (portfolio.js). E2 : bloc de l'option de l'élève ; « G4 » = bloc 4
   // sans distinction d'option (univers à option unique).
+  // Lot 4b (18/12/2026) : épreuves lues par le moteur (profil.js) pour le SCORE LABORO
+  // (poids d'une mission = coef de l'épreuve de son bloc ; compétence transversale : son « coef »),
+  // le PORTFOLIO (titre, coef, blocs ; bloc 4 selon l'option via blocs_par_option) et l'ACCUEIL
+  // de Terminale (titre_court + contenu, pour les épreuves qui en ont). Un autre diplôme décrit
+  // ici SES épreuves : le moteur ne connaît aucun nom d'épreuve ni aucun coefficient.
+  //   texte_coef : texte du coefficient dans le portfolio ({coef} remplacé) ; défaut « Coef. {coef} »
   epreuves: [
-    { id: "E31", label: "Vente-conseil (bloc 1 · Conseiller et vendre)", coef: 3, mode: "CCF", blocs: ["G1"] },
-    { id: "E32", label: "Suivi des ventes (bloc 2 · Suivre les ventes)", coef: 2, mode: "CCF", blocs: ["G2"] },
-    { id: "E33", label: "Fidélisation de la clientèle et développement de la relation client (bloc 3)", coef: 3, mode: "CCF", blocs: ["G3"] },
-    { id: "E2",  label: "Bloc 4 · épreuve écrite ponctuelle (hors CCF)", coef: 4, mode: "ponctuel",
+    { id: "E31", label: "Vente-conseil (bloc 1 · Conseiller et vendre)", coef: 3, mode: "CCF", blocs: ["G1"], titre_court: "Conseiller et vendre", contenu: "Veille commerciale · Réalisation de la vente · Exécution de la vente · Communication" },
+    { id: "E32", label: "Suivi des ventes (bloc 2 · Suivre les ventes)", coef: 2, mode: "CCF", blocs: ["G2"], titre_court: "Suivre les ventes", contenu: "Suivi commande · Services associés · Réclamations · Satisfaction client" },
+    { id: "E33", label: "Fidélisation de la clientèle et développement de la relation client (bloc 3)", coef: 3, mode: "CCF", blocs: ["G3"], titre_court: "Développer la relation client", contenu: "Information client · Actions de fidélisation · Évaluation" },
+    { id: "E2",  label: "Bloc 4 · épreuve écrite ponctuelle (hors CCF)", coef: 4, mode: "ponctuel", texte_coef: "Bloc 4 · coef. {coef} · épreuve écrite ponctuelle (hors CCF)",
       blocs_par_option: { AGEC: ["G4A"], PVOC: ["G4B"] }, blocs: ["G4A", "G4B", "G4"] }
   ]
 };
