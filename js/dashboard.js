@@ -81,31 +81,31 @@ function getActusDuJour(){
 
 
 function setAccentColor(classe){
-  const colors = {
-    '2nde':      {c1:'var(--th-accent)', cf:'var(--th-profond2)', cm:'var(--th-pale)', cb:'var(--th-fond)'},
-    '1ere-AGEC': {c1:'var(--th-principal)', cf:'var(--th-profond)', cm:'var(--th-bordure)', cb:'var(--th-voile)'},
-    '1ere-PVOC': {c1:'var(--th-principal)', cf:'var(--th-profond)', cm:'var(--th-bordure)', cb:'var(--th-voile)'},
-    'Term-AGEC': {c1:'#7B2D42', cf:'#5A1F30', cm:'#E8AABF', cb:'#F9E8EE'},
-    'Term-PVOC': {c1:'#7B2D42', cf:'#5A1F30', cm:'#E8AABF', cb:'#F9E8EE'},
-    'enseignant':{c1:'#2C2C2A', cf:'#1a1a18', cm:'#888780', cb:'#F1EFE8'}
+  // Lot 6b (18/12/2026) : trois jeux de couleurs selon la place du NIVEAU du profil dans le cursus
+  // (DIPLOME.niveaux) : dernière année du cursus / avant-dernière / celle d'avant (plus de noms de classe).
+  const jeux = {
+    debut:  {c1:'var(--th-accent)', cf:'var(--th-profond2)', cm:'var(--th-pale)', cb:'var(--th-fond)'},
+    milieu: {c1:'var(--th-principal)', cf:'var(--th-profond)', cm:'var(--th-bordure)', cb:'var(--th-voile)'},
+    fin:    {c1:'#7B2D42', cf:'#5A1F30', cm:'#E8AABF', cb:'#F9E8EE'},
+    enseignant: {c1:'#2C2C2A', cf:'#1a1a18', cm:'#888780', cb:'#F1EFE8'}
   };
-  // Lot 2e (12/12/2026) : pour un profil de data/diplome.js, la couleur dépend de son NIVEAU
-  // (2nde / 1ère / Terminale) ; sinon (enseignant, diplome.js absent) → ancien choix.
   const pCouleur = (typeof profilDuDiplome === 'function') ? profilDuDiplome(classe) : null;
-  const parNiveau = {'2nde': colors['2nde'], '1ere': colors['1ere-AGEC'], 'term': colors['Term-AGEC']};
-  // Lot 4c : la dernière année du cursus (niveau.derniere_annee) prend la couleur de Terminale
-  const cleNiveau = pCouleur ? ((typeof estDerniereAnnee === 'function' && estDerniereAnnee(classe)) ? 'term' : pCouleur.niveau) : null;
-  const c = (cleNiveau && parNiveau[cleNiveau]) || colors[classe] || colors['1ere-AGEC'];
+  let cle = (classe === 'enseignant') ? 'enseignant' : 'milieu';
+  if(pCouleur){
+    const nivs = (typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.niveaux)) ? DIPLOME.niveaux.map(function(n){ return n.id; }) : [];
+    const rang = nivs.indexOf(pCouleur.niveau), depuisFin = rang < 0 ? 1 : nivs.length - 1 - rang;
+    cle = (typeof estDerniereAnnee === 'function' && estDerniereAnnee(classe)) || depuisFin === 0 ? 'fin' : depuisFin === 1 ? 'milieu' : 'debut';
+  }
+  const c = jeux[cle];
   const r = document.documentElement;
   r.style.setProperty('--ac1', c.c1);
   r.style.setProperty('--bl',  c.c1);
   r.style.setProperty('--bf',  c.cf);
   r.style.setProperty('--bm',  c.cm);
   const badge = document.getElementById('tb-lvl');
-  const labels = {'2nde':'2nde Pro','1ere-AGEC':'1ère AGEC','1ere-PVOC':'1ère PVOC','Term-AGEC':'Term. AGEC','Term-PVOC':'Term. PVOC','enseignant':'Enseignant'};
   // Lot 4d : texte du badge lu dans data/univers.js (niveaux[].badge, sinon niveaux[].label)
   const nivBadge = ((getCfg().niveaux) || []).find(function(n){ return n && n.id === classe; });
-  const texteBadge = (nivBadge && (nivBadge.badge || nivBadge.label)) || labels[classe] || classe;
+  const texteBadge = (nivBadge && (nivBadge.badge || nivBadge.label)) || (classe === 'enseignant' ? 'Enseignant' : classe);
   if(badge){ badge.textContent = texteBadge; badge.style.background = c.c1; badge.style.color = '#fff'; badge.style.fontWeight = '700'; badge.style.letterSpacing = '.03em'; }
 }
 
@@ -115,24 +115,13 @@ function setAccentColor(classe){
 // Postes et organigramme : propres à chaque univers (LABORO_CONFIG.postes). Sans postes : rien n'est affiché.
 const POSTES = (getCfg().postes && Object.keys(getCfg().postes).length) ? getCfg().postes : {};
 
-function getPosteKey(){
-  const cls = (CU && CU.classe) || '';
-  // Lot 2e (12/12/2026) : option du profil (ou 2nde) lue dans data/diplome.js ; sinon anciens tests.
-  const p = (typeof profilDuDiplome === 'function') ? profilDuDiplome(cls) : null;
-  if (p) return p.option || (p.niveau === '2nde' ? '2NDE' : null);
-  if (cls === '2nde') return '2NDE';
-  if (cls.includes('AGEC')) return 'AGEC';
-  if (cls.includes('PVOC')) return 'PVOC';
-  return null;
-}
+// (getPosteKey() supprimée au lot 6b : la fiche de poste vient de habillagePour, js/habillage.js)
 
 // Lot 3c (18/12/2026) : fiche de poste choisie par la règle commune de js/habillage.js
-// (profil exact → option → niveau → defaut) ; repli sur getPosteKey() si habillage.js est absent.
+// (profil exact → option → niveau → defaut). Lot 6b : js/habillage.js obligatoire.
 function posteCourant(){
-  if (!CU) return null;
-  if (typeof habillagePour === 'function') return habillagePour(POSTES, CU.classe) || null;
-  const key = getPosteKey();
-  return (key && POSTES[key]) ? POSTES[key] : null;
+  if (!CU || typeof habillagePour !== 'function') return null;
+  return habillagePour(POSTES, CU.classe) || null;
 }
 
 function renderPosteCard(){
@@ -156,11 +145,10 @@ function renderPosteCard(){
 function openOrg(){
   const p = posteCourant();
   if (!p) return;
-  const key = getPosteKey();
   document.getElementById('org-titre').textContent = 'Mon poste chez ' + getNomCourt();
   document.getElementById('org-sous').textContent = p.titre + ' · ' + p.dept;
-  renderOrgTree(key);
-  renderFichePoste(key);
+  renderOrgTree();
+  renderFichePoste();
   document.getElementById('org-overlay').classList.add('open');
 }
 
@@ -175,7 +163,7 @@ function orgTab(idx, el){
   document.getElementById('org-fp').style.display = idx === 1 ? '' : 'none';
 }
 
-function renderOrgTree(key){
+function renderOrgTree(){
   const p = posteCourant();
   if (!p) return;
   const nom = (CU && CU.nom) || 'Vous';
@@ -190,7 +178,8 @@ function renderOrgTree(key){
   }
 
   const initMe = nom.split(' ').map(function(w){ return w[0]; }).join('').substring(0,2).toUpperCase();
-  const couleurMe = key === 'AGEC' ? '#1D9E75' : key === 'PVOC' ? '#0891B2' : 'var(--th-accent)';
+  // Lot 6b : couleur de « Vous » lue dans la fiche de poste (data/univers.js, postes[…].couleur_vous)
+  const couleurMe = /^#[0-9A-Fa-f]{3,8}$/.test(p.couleur_vous || '') ? p.couleur_vous : 'var(--th-accent)';
 
   let html = ''
     + '<div class="org-tree">'
@@ -214,7 +203,7 @@ function renderOrgTree(key){
   document.getElementById('org-content').innerHTML = html;
 }
 
-function renderFichePoste(key){
+function renderFichePoste(){
   const p = posteCourant();
   if (!p) return;
   const html = ''
@@ -317,39 +306,8 @@ function renderDashboard(){
   if(palierEl){
     const score=sc||0;
     // Lot 3c (18/12/2026) : postures lues dans data/univers.js (LABORO_CONFIG.postures) par
-    // js/habillage.js — même source que la Vue classe de l'enseignant. Anciennes listes ci-dessous :
-    // repli UNIQUEMENT si habillage.js est absent (lot 6).
-    let palier = null;
-    if(typeof postureDuProfil === 'function') palier = postureDuProfil(CU.classe, score);
-    else {
-    // Lot 2e (12/12/2026) : option du profil lue dans data/diplome.js ; sinon anciens tests.
-    const pPalier = (typeof profilDuDiplome === 'function') ? profilDuDiplome(CU.classe) : null;
-    const isAgec = pPalier ? pPalier.option === 'AGEC' : (CU.classe && CU.classe.toUpperCase().includes('AGEC'));
-    const isPvoc = pPalier ? pPalier.option === 'PVOC' : (CU.classe && CU.classe.toUpperCase().includes('PVOC'));
-    const paliersAgec = [
-      {min:0,  max:24,  label:'Nouveau collaborateur', emoji:'🌱'},
-      {min:25, max:49,  label:'Équipier commercial',   emoji:'📋'},
-      {min:50, max:74,  label:'Conseiller de vente',   emoji:'💼'},
-      {min:75, max:89,  label:'Animateur commercial',  emoji:'🏆'},
-      {min:90, max:100, label:'Expert LABORO',         emoji:'⭐'}
-    ];
-    const paliersPvoc = [
-      {min:0,  max:24,  label:'Nouveau collaborateur', emoji:'🌱'},
-      {min:25, max:49,  label:'Chargé de prospection', emoji:'📋'},
-      {min:50, max:74,  label:'Commercial terrain',    emoji:'💼'},
-      {min:75, max:89,  label:'Négociateur confirmé',  emoji:'🏆'},
-      {min:90, max:100, label:'Expert LABORO',         emoji:'⭐'}
-    ];
-    const paliersNeutres = [
-      {min:0,  max:24,  label:'Nouveau collaborateur', emoji:'🌱'},
-      {min:25, max:49,  label:'Équipier commercial',   emoji:'📋'},
-      {min:50, max:74,  label:'Conseiller de vente',   emoji:'💼'},
-      {min:75, max:89,  label:'Commercial confirmé',   emoji:'🏆'},
-      {min:90, max:100, label:'Expert LABORO',         emoji:'⭐'}
-    ];
-    const paliers = isPvoc ? paliersPvoc : isAgec ? paliersAgec : paliersNeutres;
-    palier=paliers.find(function(p){ return score>=p.min&&score<=p.max; })||paliers[0];
-    }
+    // js/habillage.js — même source que la Vue classe de l'enseignant. Lot 6b : plus d'anciennes listes.
+    const palier = (typeof postureDuProfil === 'function') ? postureDuProfil(CU.classe, score) : null;
     if(CU.classe !== 'enseignant' && palier){ palierEl.textContent=(palier.emoji ? palier.emoji+' ' : '')+palier.label; palierEl.style.display=''; }
     else palierEl.style.display='none';
   }
@@ -570,7 +528,7 @@ function renderIndicateurs(){
 // Une liste absente (filière non ouverte dans cet univers) donne une liste vide
 // au lieu de faire planter la page.
 // Lot 2e (12/12/2026) : pour un profil de data/diplome.js, les listes sont celles de
-// DIPLOME.profils[].missions (noms des listes de data/missions.js) ; sinon anciens tests.
+// DIPLOME.profils[].missions (noms des listes de data/missions.js). Lot 6b : plus d'anciens tests.
 function lireListeMissions(nom){
   if(!/^MISSIONS_[A-Za-z0-9_]+$/.test(String(nom))) return null;
   try { return Function('return typeof ' + nom + ' !== "undefined" ? ' + nom + ' : null;')(); } catch(e){ return null; }
@@ -581,13 +539,6 @@ function listesMissionsClasse(cls){
   if(p && Array.isArray(p.missions)){
     return p.missions.reduce(function(acc, nom){ return acc.concat(L(lireListeMissions(nom))); }, []);
   }
-  if(cls==='2nde') return L(typeof MISSIONS_2NDE!=='undefined'?MISSIONS_2NDE:null);
-  if(cls==='1ere-AGEC') return L(typeof MISSIONS_AGEC_1!=='undefined'?MISSIONS_AGEC_1:null);
-  if(cls==='1ere-PVOC') return L(typeof MISSIONS_PVOC_1!=='undefined'?MISSIONS_PVOC_1:null)
-    .concat(L(typeof MISSIONS_PVOC_2!=='undefined'?MISSIONS_PVOC_2:null))
-    .concat(L(typeof MISSIONS_PVOC_3!=='undefined'?MISSIONS_PVOC_3:null));
-  if(cls==='Term-AGEC') return L(typeof MISSIONS_AGEC_T!=='undefined'?MISSIONS_AGEC_T:null);
-  if(cls==='Term-PVOC') return L(typeof MISSIONS_PVOC_T!=='undefined'?MISSIONS_PVOC_T:null);
   return null;
 }
 function getMissions(){

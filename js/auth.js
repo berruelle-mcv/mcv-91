@@ -36,31 +36,7 @@ function showLoginError(msg){
 // ================================================
 
 // ═══ LOGIN ═══
-function updatePoste(){
-  const cls=document.getElementById('inp-classe').value;
-  const hint=document.getElementById('poste-hint');
-  const fg=document.getElementById('fg-poste');
-  const sel=document.getElementById('inp-poste');
-  // Toujours masquer le champ poste — poste automatique selon la classe
-  fg.style.display='none';
-  // Afficher/masquer le champ MDP enseignant
-  const fgMdp=document.getElementById('fg-mdp');
-  if(fgMdp) fgMdp.style.display=(cls==='enseignant')?'block':'none';
-  if(!cls) return;
-  if(cls==='enseignant'){
-    sel.value='';
-    if(hint) hint.style.display='none';
-  } else if(cls==='2nde'){
-    sel.value='Découverte de la famille des métiers MCV';
-    if(hint){hint.style.display='block';hint.textContent="Tu découvres les métiers du commerce et de la vente chez "+getNomCourt()+".";}
-  } else if(cls.includes('AGEC')){
-    sel.value='Conseiller de vente — Showroom & E-commerce';
-    if(hint){hint.style.display='block';hint.textContent=((getCfg().textes||{}).lieu_vente)||("Tu travailles chez "+getNomCourt()+".");}
-  } else if(cls.includes('PVOC')){
-    sel.value='Commercial terrain — Prospection & Vente B2B';
-    if(hint){hint.style.display='block';hint.textContent='Tu prospectes et développes le portefeuille clients professionnels de '+getNomCourt()+'.';}
-  }
-}
+// (updatePoste() supprimée au lot 6b, 18/12/2026 : code mort, plus appelée nulle part)
 // ── Lot 2d-c (12/12/2026) : profils et intitulés de poste ──
 // Profil de data/diplome.js dont l'id est EXACTEMENT la classe (CU.classe vient du
 // serveur sous cette forme) ; null si diplome.js manque ou si ce n'est pas un profil.
@@ -69,42 +45,32 @@ function profilDuDiplome(cls){
   for(let i = 0; i < DIPLOME.profils.length; i++){ if(DIPLOME.profils[i].id === cls) return DIPLOME.profils[i]; }
   return null;
 }
-// Anciens intitulés, recopiés tels quels : repli UNIQUEMENT si js/habillage.js est absent
-function ancienPosteDuProfil(cls){
-  cls = cls || '';
-  if(cls === 'enseignant') return 'Enseignant — Accès direction';
-  if(cls === '2nde') return 'Découverte de la famille des métiers MCV';
-  if(cls.includes('AGEC')) return 'Conseiller de vente — Showroom & E-commerce';
-  if(cls.includes('PVOC')) return 'Commercial terrain — Prospection & Vente B2B';
-  return 'Collaborateur LABORO';
-}
 // Intitulé de poste du profil. Lot 3a (18/12/2026) : le TEXTE est lu dans data/univers.js
 // (LABORO_CONFIG.postes[…].titre) par js/habillage.js — règle profil → option → niveau → defaut.
 // Même intitulé partout (barre latérale, en-tête, fiche de poste). Rien trouvé → texte neutre.
 // « Enseignant » est un rôle, pas un profil du diplôme : il reste ici.
 function posteDuProfil(cls){
   if(cls === 'enseignant') return 'Enseignant — Accès direction';
-  if(typeof intitulePoste === 'function') return intitulePoste(cls) || 'Collaborateur(trice)';
-  return ancienPosteDuProfil(cls);
+  return ((typeof intitulePoste === 'function') && intitulePoste(cls)) || 'Collaborateur(trice)';   // lot 6b : plus d'anciens textes
 }
-// Libellé d'un profil pour le menu « ana » (📗 2nde, 📘 1ère AGEC, 📕 Term. PVOC…)
+// Libellé d'un profil pour le menu « ana » (📗 2nde, 📘 1ère AGEC, 📕 Term. AGEC…).
+// Lot 6b : libellé du profil dans data/univers.js (LABORO_CONFIG.niveaux) ; pastille selon la place du
+// niveau dans le cursus (DIPLOME.niveaux) : 📕 = dernier niveau, 📘 = avant-dernier, 📗 = celui d'avant.
 function libelleProfil(p){
-  const opt = p.option ? ' ' + p.option : '';
-  if(p.niveau === '2nde') return '📗 2nde' + opt;
-  if(p.niveau === '1ere') return '📘 1ère' + opt;
-  if(p.niveau === 'term') return '📕 Term.' + opt;
-  // Lot 4c : autre diplôme → libellé du profil dans data/univers.js (ex. « CAP 1re année »)
-  return '👤 ' + ((typeof libelleNiveauUnivers === 'function' && libelleNiveauUnivers(p.id)) || p.id);
+  const nivs = (typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.niveaux)) ? DIPLOME.niveaux.map(function(n){ return n.id; }) : [];
+  const rang = nivs.indexOf(p.niveau), depuisFin = rang < 0 ? -1 : nivs.length - 1 - rang;
+  const pastille = ['📕', '📘', '📗'][depuisFin] || '👤';
+  return pastille + ' ' + ((typeof libelleNiveauUnivers === 'function' && libelleNiveauUnivers(p.id)) || p.id);
 }
 // Vérification au chargement (console). Depuis le lot 3a, les intitulés de poste sont
 // vérifiés par js/habillage.js (préfixe [HABILLAGE]) : ils diffèrent volontairement des anciens.
 (function(){
   function verifier(){
     if(typeof DIPLOME === 'undefined' || !DIPLOME || !Array.isArray(DIPLOME.profils)){
-      console.info('[AUTH] data/diplome.js absent : anciens intitulés et ancienne liste du menu « ana ».'); return;
+      console.error('[AUTH] ❌ data/diplome.js absent : menu « ana » réduit à « Enseignant ».'); return;
     }
-    const source = (typeof intitulePoste === 'function') ? 'data/univers.js (voir [HABILLAGE])' : 'anciens textes (js/habillage.js absent)';
-    console.info('[AUTH] ✅ menu « ana » : ' + DIPLOME.profils.length + ' profil(s) de diplome.js ; intitulés de poste : ' + source);
+    if(typeof intitulePoste !== 'function') console.error('[AUTH] ❌ js/habillage.js absent : intitulés de poste neutres (« Collaborateur(trice) »).');
+    console.info('[AUTH] ✅ menu « ana » : ' + DIPLOME.profils.length + ' profil(s) de diplome.js ; intitulés de poste : data/univers.js (voir [HABILLAGE])');
   }
   function lancer(){ try { verifier(); } catch(e){ console.warn('[AUTH] auto-vérification interrompue :', e); } }
   if(document.readyState === 'complete') setTimeout(lancer, 0);
@@ -116,17 +82,9 @@ function libelleProfil(p){
 // Raccourci VOLONTAIRE et permanent, demandé par Pascal : ne jamais le retirer
 // sans sa demande explicite (confirmé à plusieurs reprises).
 function ouvrirAccesRapide(){
-  // Lot 2d-c : profils lus dans data/diplome.js (chaque univers n'affiche que les siens) ;
-  // repli sur l'ancienne liste si diplome.js manque.
-  const profilsDiplome = (typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.profils) && DIPLOME.profils.length)
-    ? DIPLOME.profils.map(function(p){ return {cls:p.id, label:libelleProfil(p)}; })
-    : [
-      {cls:'2nde', label:'📗 2nde'},
-      {cls:'1ere-AGEC', label:'📘 1ère AGEC'},
-      {cls:'1ere-PVOC', label:'📘 1ère PVOC'},
-      {cls:'Term-AGEC', label:'📕 Term. AGEC'},
-      {cls:'Term-PVOC', label:'📕 Term. PVOC'},
-    ];
+  // Lot 2d-c : profils lus dans data/diplome.js (chaque univers n'affiche que les siens) ; lot 6b : plus d'ancienne liste.
+  const profilsDiplome = (typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.profils))
+    ? DIPLOME.profils.map(function(p){ return {cls:p.id, label:libelleProfil(p)}; }) : [];
   const profils = [{cls:'enseignant', label:'👨‍🏫 Enseignant'}].concat(profilsDiplome);
   const overlay = document.createElement('div');
   overlay.id = 'ana-menu';
@@ -204,12 +162,8 @@ function startOb(){
   if(badgeInit) badgeInit.textContent=(CU.nom||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
   // Adapter le contenu selon le niveau
   const cls=CU.classe||'';
-  // Lot 2d-a (12/12/2026) : niveau lu dans data/diplome.js via js/profil.js ;
-  // si le niveau est inconnu (profil.js absent, classe hors profils) → anciens tests.
-  const nivOb=(typeof profilNiveau==='function')?profilNiveau(cls):null;
-  // Lot 4c : « dernière année du cursus » lue dans le diplôme (niveau.derniere_annee)
-  const estTermOb=(typeof estDerniereAnnee==='function')?estDerniereAnnee(cls):(nivOb?(nivOb==='term'):cls.includes('Term'));
-  const est1ereOb=nivOb?(nivOb==='1ere'):(cls.includes('1ere')||cls.includes('1ère'));
+  // Lot 4c : « dernière année du cursus » lue dans le diplôme (niveau.derniere_annee) ; lot 6b : plus d'anciens tests
+  const estTermOb=(typeof estDerniereAnnee==='function')&&estDerniereAnnee(cls);
   const ob3=document.getElementById('ob3');
   if(ob3){
     let msg='';
@@ -354,7 +308,6 @@ function showApp(){
   ['ns-ens','ni-mdj','ni-sm','ni-cl'].forEach(id=>document.getElementById(id).style.display=ens?'':'none');
   const btnGuide=document.getElementById('btn-guide-ens');if(btnGuide)btnGuide.style.display=ens?'block':'none';
   // Message personnalisé
-  const msgKey=CU.classe.includes('AGEC')?'AGEC':CU.classe.includes('PVOC')?'PVOC':CU.classe.includes('Term')?'Term':CU.classe==='enseignant'?'ens':'2nde';
   const msgCfg=getMsg(CU.classe,CU.poste);
   document.getElementById('msg-f').textContent=msgCfg.from;
   document.getElementById('msg-t').textContent=msgCfg.txt;
@@ -362,19 +315,10 @@ function showApp(){
   // Visibilité nav E2 AGEC -- visible pour élèves AGEC et 2nde (tous sauf PVOC pur)
   const niE2 = document.getElementById('ni-e2agec');
   const niE2Pvoc = document.getElementById('ni-e2pvoc');
-  // E2 AGEC : visible uniquement pour les Term. AGEC
-  // Lot 2d-b (12/12/2026) : si la classe est un profil de data/diplome.js, niveau et
-  // option sont lus via js/profil.js ; sinon (ou si un fichier manque) → anciens tests.
-  const profilE2 = (!ens && typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.profils)
-    && typeof profilNiveau === 'function' && typeof profilOption === 'function')
-    ? DIPLOME.profils.some(function(p){ return String(p.id).toUpperCase() === String(CU.classe).toUpperCase(); })
-    : false;
-  const nivE2 = profilE2 ? profilNiveau(CU.classe) : null;
-  const optE2 = profilE2 ? profilOption(CU.classe) : null;
-  // Lot 4c (18/12/2026) : préparation E2 lue dans le profil (champ prepa_e2 de data/diplome.js)
+  // Lot 4c : préparation E2 lue dans le profil (champ prepa_e2 de data/diplome.js) ; lot 6b : plus d'anciens tests
   const prepaE2 = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'prepa_e2') : undefined;
-  const isTermAgec = !ens && (prepaE2 !== undefined ? prepaE2 === 'AGEC' : (profilE2 ? (nivE2 === 'term' && optE2 === 'AGEC') : CU.classe.toUpperCase() === 'TERM-AGEC'));
-  const isTermPvoc = !ens && (prepaE2 !== undefined ? prepaE2 === 'PVOC' : (profilE2 ? (nivE2 === 'term' && optE2 === 'PVOC') : CU.classe.toUpperCase() === 'TERM-PVOC'));
+  const isTermAgec = !ens && prepaE2 === 'AGEC';
+  const isTermPvoc = !ens && prepaE2 === 'PVOC';
   if(niE2) niE2.style.display = isTermAgec ? 'block' : 'none';
   if(niE2Pvoc) niE2Pvoc.style.display = isTermPvoc ? 'block' : 'none';
   // Titre "Préparation examen" visible pour toutes les Terminales
@@ -384,11 +328,8 @@ function showApp(){
   // (la 2nde est transversale AGEC/PVOC/Accueil — pas de logique CCF).
   // Le portfolio reste disponible côté enseignant (fiche élève).
   const btnPortfolio = document.getElementById('btn-portfolio-eleve');
-  // Lot 2d-a (12/12/2026) : niveau lu via js/profil.js ; si inconnu → ancien test.
-  const nivPf = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) : null;
-  // Lot 4c : portfolio prévu ou non pour ce profil (champ portfolio de data/diplome.js) ; sinon ancien test
-  const pfChampAuth = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'portfolio') : undefined;
-  const est2ndePf = (pfChampAuth !== undefined) ? (pfChampAuth === false) : (nivPf ? (nivPf === '2nde') : (CU.classe.toUpperCase() === '2NDE'));
+  // Lot 4c : portfolio prévu ou non pour ce profil (champ portfolio de data/diplome.js) ; lot 6b : plus d'anciens tests
+  const est2ndePf = (typeof profilChamp === 'function') && profilChamp(CU.classe, 'portfolio') === false;
   if(btnPortfolio) btnPortfolio.style.display = (!ens && est2ndePf) ? 'none' : '';
   // Visibilité nav enseignant
   const niMdj = document.getElementById('ni-mdj');
@@ -598,7 +539,7 @@ async function doLoginServeur(){
   localStorage.setItem('laboro_est_admin', u.est_admin ? '1' : '0');
 
   const cls = u.classe || '';
-  const poste = posteDuProfil(cls); // lot 2d-c : profil lu dans diplome.js, repli sur les anciens tests
+  const poste = posteDuProfil(cls); // intitulé lu dans data/univers.js (js/habillage.js)
 
   const nomComplet = (u.prenom || u.nom)
     ? ((u.prenom||'') + ' ' + (u.nom||'')).trim()
