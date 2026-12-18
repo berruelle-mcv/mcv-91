@@ -209,6 +209,11 @@ function afficherPortfolioDoc(ud, nom, classe){
   const diplomeCCF = !(typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.epreuves)) || DIPLOME.epreuves.some(function(e){ return e.mode === 'CCF'; });
   const titrePositionnement = (sansPortfolio || !diplomeCCF) ? 'Positionnement par compétence' : 'Positionnement par compétence — aligné grilles CCF';
 
+  // 18/12/2026 (validé par Pascal) : libellé du profil (data/univers.js) au lieu de son code technique
+  // (« 1ère AGEC » plutôt que « 1ere-AGEC ») ; sans classe : nom du diplôme (data/diplome.js)
+  const nomDiplome = (typeof DIPLOME !== 'undefined' && DIPLOME && DIPLOME.nom) ? DIPLOME.nom : 'Bac Pro MCV';
+  const classeAffichee = classe ? (((typeof libelleNiveauUnivers === 'function') && libelleNiveauUnivers(classe)) || classe) : '';
+
   // Date du jour
   const dateJour = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 
@@ -229,7 +234,7 @@ function afficherPortfolioDoc(ud, nom, classe){
     + '<div>'
     + '<div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">'+titreDoc+'</div>'
     + '<div style="font-size:20px;font-weight:900">'+nom+'</div>'
-    + '<div style="font-size:11px;color:rgba(255,255,255,.75);margin-top:3px">'+(classe||'Bac Pro MCV')+' · '+String(getNomEntreprise()).replace(/&/g,'&amp;')+' · '+dateJour+'</div>'
+    + '<div style="font-size:11px;color:rgba(255,255,255,.75);margin-top:3px">'+(classeAffichee||nomDiplome)+' · '+String(getNomEntreprise()).replace(/&/g,'&amp;')+' · '+dateJour+'</div>'
     + '</div>'
     + '<div style="text-align:right">'
     + '<div style="font-size:10px;color:rgba(255,255,255,.5);margin-bottom:4px">Score LABORO</div>'
@@ -248,7 +253,7 @@ function afficherPortfolioDoc(ud, nom, classe){
     // Appréciation
     + '<div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Appréciation motivée — générée automatiquement</div>'
     + '<div style="background:var(--th-fond2);border-left:3px solid var(--th-accent);border-radius:0 8px 8px 0;padding:12px 16px;font-size:12px;color:var(--th-fonce);line-height:1.7">'+appreciation+'</div>'
-    + '<div style="font-size:10px;color:#9CA3AF;font-style:italic;margin-top:10px;text-align:right">Généré par LABORO · '+nbValidees+' missions validées'+(classe?' · '+classe:'')+'</div>'
+    + '<div style="font-size:10px;color:#9CA3AF;font-style:italic;margin-top:10px;text-align:right">Généré par LABORO · '+nbValidees+' missions validées'+(classeAffichee?' · '+classeAffichee:'')+'</div>'
     + '</div>'
     // Barre d'actions (non imprimée)
     + '<div class="portfolio-actions" style="padding:14px 26px;background:#F8FAFF;border-top:1px solid #F3F4F6;display:flex;gap:10px;justify-content:flex-end">'
