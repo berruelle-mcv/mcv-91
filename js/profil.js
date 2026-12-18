@@ -7,11 +7,10 @@
 //   profilNiveau(classe) → "2nde" | "1ere" | "term" | null
 //   profilEst(classe, id) → true si la classe est ce profil (casse ignorée)
 //
-//   REPLI : si diplome.js manque ou si la classe n'est pas un profil connu
-//   (ex. « enseignant »), on applique EXACTEMENT les anciens tests du moteur
-//   (includes('AGEC'), includes('PVOC'), === '2nde', includes('Term')).
-//   Au chargement, une auto-vérification compare nouveau et ancien résultat
-//   pour chaque profil : console, préfixe [PROFIL]. Rien à l'écran.
+//   Lot 6a (18/12/2026) : plus AUCUN repli sur les anciens tests du Bac Pro MCV.
+//   Une classe qui n'est pas un profil (ex. « enseignant ») → null ; data/diplome.js
+//   absent → null partout + erreur [PROFIL] en console (le diplôme est obligatoire).
+//   Contrôle au chargement : console, préfixe [PROFIL]. Rien à l'écran.
 //   Identique dans tous les univers — ne rien y mettre de propre à un univers.
 //
 //   Lot 2g (18/12/2026) — côté ENSEIGNANT. Règle : on ne décide JAMAIS d'après le
@@ -25,7 +24,7 @@
 //   couleurClasseAffichee(libelle, eleves, defaut)
 //                            → couleur d'une classe affichée (onglets, cartes) : celle du profil
 //                              commun à ses élèves ; sinon (aucun ou plusieurs profils) → defaut
-//   Seul repli sur le nom de la classe : data/diplome.js absent (ancien comportement exact).
+//   Aucun repli sur le nom de la classe (lot 6a).
 //
 //   Lot 4a (18/12/2026) — compétences de la grille et missions (règle lue dans DIPLOME.blocs) :
 //   prefixeCalcul(code)              → préfixe des missions sur lesquelles se calcule une
@@ -47,11 +46,10 @@
 //
 //   Lot 4c (18/12/2026) — ce que le moteur testait encore en dur (« 2nde », « Terminale ») :
 //   profilChamp(classe, champ) → valeur d'un champ du PROFIL (portfolio, reflexivite, prepa_e2…)
-//                                ou undefined si la classe n'est pas un profil (l'appelant reprend
-//                                alors son ancien test)
+//                                ou undefined si la classe n'est pas un profil
 //   estDerniereAnnee(classe)   → true si le NIVEAU du profil porte « derniere_annee: true »
 //                                (dernière année du cursus : Terminale du Bac Pro, 2e année de CAP…) ;
-//                                niveau sans cette marque → ancienne règle (niveau « term »)
+//                                (lot 6a : sans cette marque → false)
 //   libelleNiveauUnivers(id)   → libellé du profil dans LABORO_CONFIG.niveaux (data/univers.js), ou null
 // ================================================
 (function(){
@@ -72,25 +70,13 @@
   function lireConfig(){
     try { return Function('return typeof LABORO_CONFIG !== "undefined" ? LABORO_CONFIG : null;')() || {}; } catch(e){ return {}; }
   }
-  // Anciens tests du moteur, recopiés tels quels (repli)
-  function ancienneOption(classe){
-    var c = String(classe || '');
-    return c.indexOf('AGEC') >= 0 ? 'AGEC' : c.indexOf('PVOC') >= 0 ? 'PVOC' : null;
-  }
-  function ancienNiveau(classe){
-    var c = String(classe || '');
-    if(c === '2nde') return '2nde';
-    if(c.indexOf('Term') >= 0) return 'term';
-    if(c.indexOf('1ere') >= 0) return '1ere';
-    return null;
-  }
   window.profilOption = function(classe){
     var p = trouver(classe);
-    return p ? (p.option || null) : ancienneOption(classe);
+    return p ? (p.option || null) : null;
   };
   window.profilNiveau = function(classe){
     var p = trouver(classe);
-    return p ? (p.niveau || null) : ancienNiveau(classe);
+    return p ? (p.niveau || null) : null;
   };
   window.profilEst = function(classe, id){
     if(classe == null || id == null) return false;
@@ -100,15 +86,6 @@
   };
 
   // ── Lot 2g : côté enseignant (voir l'en-tête) ──
-  // Anciens tests sur le NOM de la classe (repli si data/diplome.js est absent)
-  function ancienneOptionNom(libelle){
-    var c = String(libelle || '').toUpperCase();
-    return c.indexOf('AGEC') >= 0 ? 'AGEC' : c.indexOf('PVOC') >= 0 ? 'PVOC' : null;
-  }
-  function ancienneCouleurNom(libelle, defaut){
-    var c = String(libelle || '');
-    return c.indexOf('2nde') >= 0 ? '#2E7D5E' : c.indexOf('Term') >= 0 ? '#7B2D42' : defaut;
-  }
   window.profilDeClasse = function(id){
     var D = lireDiplome();
     if(!D || !Array.isArray(D.profils) || id == null) return null;
@@ -117,7 +94,6 @@
   };
   window.optionDeLEleve = function(e){
     if(!e) return null;
-    if(!lireDiplome()) return ancienneOptionNom(e.classe_libelle);
     var p = window.profilDeClasse(e.classe);
     return p ? (p.option || null) : null;
   };
@@ -130,7 +106,6 @@
   };
   window.couleurClasseAffichee = function(libelle, eleves, defaut){
     defaut = defaut || 'var(--th-principal)';
-    if(!lireDiplome()) return ancienneCouleurNom(libelle, defaut);
     var ids = {};
     (eleves || []).forEach(function(e){
       if(e && (e.classe_libelle || 'Sans classe') === libelle && e.classe) ids[e.classe] = 1;
@@ -140,8 +115,6 @@
   };
 
   // ── Lot 4a : compétences de la grille et missions (voir l'en-tête) ──
-  var ANCIEN_PREFIXE = { G4A: 'C4A', G4B: 'B4' };            // repli si diplome.js absent
-  var ANCIEN_OPTION_BLOC = { G4A: 'AGEC', G4B: 'PVOC' };
   function blocParId(D, code){
     var bs = (D && Array.isArray(D.blocs)) ? D.blocs : [];
     for(var i = 0; i < bs.length; i++){ if(bs[i].id === code) return bs[i]; }
@@ -149,28 +122,26 @@
   }
   window.prefixeCalcul = function(code){
     var D = lireDiplome();
-    if(!D) return ANCIEN_PREFIXE[code] || code;
     var b = blocParId(D, code);
     return (b && b.filtre) ? b.filtre : code;
   };
   window.blocDeLOption = function(option){
     if(!option) return null;
     var D = lireDiplome();
-    if(!D) return option === 'AGEC' ? { id: 'G4A', filtre: 'C4A', option: 'AGEC' } : option === 'PVOC' ? { id: 'G4B', filtre: 'B4', option: 'PVOC' } : null;
-    var bs = Array.isArray(D.blocs) ? D.blocs : [];
+    var bs = (D && Array.isArray(D.blocs)) ? D.blocs : [];
     for(var i = 0; i < bs.length; i++){ if(bs[i].option === option) return bs[i]; }
     return null;
   };
   window.competenceVisiblePourOption = function(code, option){
     var D = lireDiplome();
-    var reservee = D ? ((blocParId(D, code) || {}).option || null) : (ANCIEN_OPTION_BLOC[code] || null);
+    var reservee = (blocParId(D, code) || {}).option || null;
     return reservee ? option === reservee : true;
   };
 
   // ── Lot 4b : épreuves (voir l'en-tête) ──
   function blocDeMission(D, comp){
     var c = String(comp || ''), best = null;
-    (D.blocs || []).forEach(function(b){
+    ((D && D.blocs) || []).forEach(function(b){
       if(b.filtre && c.indexOf(b.filtre) === 0 && (!best || b.filtre.length > best.filtre.length)) best = b;
     });
     return best;
@@ -185,13 +156,9 @@
     for(var i = 0; i < es.length; i++){ if(blocsDeLEpreuve(es[i]).indexOf(blocId) >= 0) return es[i]; }
     return null;
   }
-  function ancienCoef(comp){   // repli si diplome.js absent : ancienne pondération de app.js
-    var c = String(comp || '');
-    return c.indexOf('C1') === 0 ? 3 : c.indexOf('C2') === 0 ? 2 : c.indexOf('C3') === 0 ? 3 : c.indexOf('ACC') === 0 ? 1 : 4;
-  }
   window.coefMission = function(comp){
     var D = lireDiplome();
-    if(!D) return ancienCoef(comp);
+    if(!D) return 1;
     var c = String(comp || '');
     var b = blocDeMission(D, c);
     if(b){ var e = epreuveDuBloc(D, b.id); if(e && typeof e.coef === 'number') return e.coef; }
@@ -237,14 +204,10 @@
   };
   window.estDerniereAnnee = function(classe){
     var D = lireDiplome(), p = profilExactLocal(classe);
-    if(D && p){
-      var nivs = Array.isArray(D.niveaux) ? D.niveaux : [];
-      for(var i = 0; i < nivs.length; i++){
-        if(nivs[i].id === p.niveau && typeof nivs[i].derniere_annee === 'boolean') return nivs[i].derniere_annee;
-      }
-      return p.niveau === 'term';
-    }
-    return window.profilNiveau(classe) === 'term';
+    if(!D || !p) return false;
+    var nivs = Array.isArray(D.niveaux) ? D.niveaux : [];
+    for(var i = 0; i < nivs.length; i++){ if(nivs[i].id === p.niveau) return nivs[i].derniere_annee === true; }
+    return false;
   };
   window.libelleNiveauUnivers = function(id){
     var nivs = lireConfig().niveaux || [];
@@ -252,31 +215,23 @@
     return null;
   };
 
+  // Lot 6a : contrôle de démarrage (le diplôme est obligatoire ; plus de comparaison avec les anciens tests)
   function autoVerification(){
     var D = lireDiplome();
-    if(!D){ console.info('[PROFIL] data/diplome.js absent : anciens tests utilisés partout.'); return; }
-    var cfg = (typeof LABORO_CONFIG !== 'undefined' && LABORO_CONFIG) || window.LABORO_CONFIG || {};
-    var ids = {};
-    (D.profils || []).forEach(function(p){ ids[p.id] = 1; });
-    (cfg.niveaux || []).forEach(function(n){ ids[n.id] = 1; });
-    ['enseignant', ''].forEach(function(x){ ids[x] = 1; });
-    var ecarts = [], n = 0;
-    Object.keys(ids).forEach(function(c){
-      n++;
-      var o1 = window.profilOption(c), o0 = ancienneOption(c);
-      var v1 = window.profilNiveau(c), v0 = ancienNiveau(c);
-      // Lot 4c : un nouveau diplôme peut avoir des niveaux/options que les anciens tests du Bac Pro
-      // ne connaissent pas (ancien = null) : ce n'est pas une anomalie, on ne le signale pas.
-      if(o1 !== o0 && o0 !== null) ecarts.push('« ' + c + ' » option : ' + o1 + ' (diplôme) ≠ ' + o0 + ' (ancien)');
-      if(v1 !== v0 && v0 !== null) ecarts.push('« ' + c + ' » niveau : ' + v1 + ' (diplôme) ≠ ' + v0 + ' (ancien)');
-    });
-    if(ecarts.length) console.warn('[PROFIL] ⚠️ ' + ecarts.length + ' écart(s) entre diplome.js et les anciens tests :\n- ' + ecarts.join('\n- '));
-    else console.info('[PROFIL] ✅ ' + n + ' classes vérifiées : diplome.js donne les mêmes résultats que les anciens tests');
+    if(!D || !Array.isArray(D.profils) || !D.profils.length){
+      console.error('[PROFIL] ❌ data/diplome.js absent ou sans profil : le moteur ne reconnaît aucun élève. Vérifie data/diplome.js et son chargement dans index.html.');
+      window.PROFIL_VERIF = { erreur: 'diplome absent' }; return;
+    }
+    var nivIds = (D.niveaux || []).map(function(n){ return n.id; });
+    var sansNiveau = D.profils.filter(function(p){ return nivIds.indexOf(p.niveau) < 0; }).map(function(p){ return p.id; });
+    if(sansNiveau.length) console.warn('[PROFIL] ⚠️ profil(s) dont le niveau n\'existe pas dans DIPLOME.niveaux : ' + sansNiveau.join(', '));
+    var derniere = (D.niveaux || []).filter(function(n){ return n.derniere_annee === true; }).map(function(n){ return n.id; });
+    console.info('[PROFIL] ✅ ' + D.profils.length + ' profil(s) : ' + D.profils.map(function(p){ return p.id; }).join(', ') + ' — dernière année du cursus : ' + (derniere.join(', ') || 'aucune'));
     // Lot 2g : chaque profil du diplôme doit avoir sa couleur dans data/univers.js (onglets de classe côté enseignant)
-    var sansCouleur = (D.profils || []).filter(function(p){ return !window.couleurProfil(p.id); }).map(function(p){ return p.id; });
+    var sansCouleur = D.profils.filter(function(p){ return !window.couleurProfil(p.id); }).map(function(p){ return p.id; });
     if(sansCouleur.length) console.warn('[PROFIL] ⚠️ profil(s) sans couleur dans data/univers.js (niveaux[].couleur) : ' + sansCouleur.join(', ') + ' → couleur du thème');
-    else console.info('[PROFIL] ✅ couleurs : ' + (D.profils || []).length + ' profil(s) ont leur couleur dans data/univers.js');
-    window.PROFIL_VERIF = { classes: n, ecarts: ecarts, sansCouleur: sansCouleur };
+    else console.info('[PROFIL] ✅ couleurs : ' + D.profils.length + ' profil(s) ont leur couleur dans data/univers.js');
+    window.PROFIL_VERIF = { profils: D.profils.length, sansNiveau: sansNiveau, sansCouleur: sansCouleur };
   }
   function lancer(){ try { autoVerification(); } catch(e){ console.warn('[PROFIL] auto-vérification interrompue :', e); } }
   if(document.readyState === 'complete') setTimeout(lancer, 0);
