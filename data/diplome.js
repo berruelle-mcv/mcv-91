@@ -22,7 +22,7 @@ const DIPLOME = {
   niveaux: [
     { id: "2nde", label: "Seconde",   ordre: 1 },
     { id: "1ere", label: "Première",  ordre: 2 },
-    { id: "term", label: "Terminale", ordre: 3 }
+    { id: "term", label: "Terminale", ordre: 3, derniere_annee: true }   // lot 4c (décision de Pascal, 18/12/2026) : dernière année du cursus → accueil des épreuves, messages de fin de parcours
   ],
 
   // Mêmes identifiants que LABORO_CONFIG.options (data/univers.js)
