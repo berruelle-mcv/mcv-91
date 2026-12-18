@@ -545,32 +545,8 @@ LABORO_CONFIG.postes = {
       "Traitement des réclamations et suivi SAV",
     ],
     conditions: "CDI · Temps plein · Showroom Évry-Courcouronnes (91) · Rattaché(e) à Romain Sauzet"
-  },
-  'PVOC': {
-    titre: 'Commercial(e) terrain',
-    couleur_vous: '#0891B2',   // lot 6b : couleur de « Vous » dans l'organigramme
-    dept: 'Prospection & Vente B2B',
-    manager: {nom:'Nina Chevalier', role:'Responsable Commercial B2B', couleur:'#0891B2', initiales:'NC'},
-    pdg: {nom:'Pascal Berruelle', role:'PDG — LABORO Sport & Outdoor', couleur:'var(--th-principal)', initiales:'PB'},
-    autre_dir: {nom:'Romain Sauzet', role:'Responsable Showroom & Commercial', couleur:'#6B4FA0', initiales:'RS'},
-    autre_dir2: {nom:'Marco Pellini', role:'Responsable Satisfaction Client', couleur:'#1D9E75', initiales:'MP'},
-    pairs: ['Théo Vasseur','Camille Dumas'],
-    missions_principales: [
-      "Prospecter et développer un portefeuille de clients professionnels (CSE, clubs, mairies)",
-      "Conduire des entretiens de vente en face-à-face et par téléphone",
-      "Élaborer et suivre les devis et propositions commerciales",
-      "Fidéliser les clients existants et détecter de nouvelles opportunités",
-      "Alimenter et mettre à jour LABORO Connect",
-    ],
-    competences_cles: [
-      "Techniques de prospection multicanale (phoning, e-mailing, LinkedIn)",
-      "Négociation et traitement des objections",
-      "Élaboration de propositions commerciales",
-      "Gestion du portefeuille clients et suivi des relances",
-      "Reporting et analyse des performances commerciales",
-    ],
-    conditions: "CDI · Terrain + télétravail · Secteur Essonne (91) · Véhicule fourni · Rattaché(e) à Nina Chevalier"
   }
+  // (fiche « PVOC » retirée au lot 6e, 18/12/2026 : LABORO Sport & Outdoor n'a plus de profil PVOC)
 };
 LABORO_CONFIG.agenda = [
     'Inventaire annuel du showroom cette semaine.',
@@ -727,3 +703,5 @@ LABORO_CONFIG.portfolio_indisponible = {
   "2nde": "Le portfolio CCF sera disponible à partir de la 1ère. En 2nde, tu découvres les trois univers (accueil, vente, prospection) : ta progression est enregistrée et nourrira ton portfolio plus tard."
 };
 // « badge » des niveaux (lot 4d) : texte du badge en haut de l'écran, s'il diffère du « label ».
+// Couleurs des badges de compétence par BLOC (lot 6e) : id des blocs / transversales de data/diplome.js
+LABORO_CONFIG.couleurs_blocs = { G1: 'var(--th-second)', G2: '#E87722', G3: '#0096C7', G4A: 'var(--th-accent)', G4B: '#7B2FBE', ACC: '#E63B2E' };
