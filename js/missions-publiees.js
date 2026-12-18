@@ -185,7 +185,10 @@
         (sans.resultats || []).forEach(function(x){
           var m = x.m; if(!m.publiee) return;
           var o = m.option || "commun";
-          var va = (niv === "2nde") ? (o === "2nde") : (o === "commun" || niv.indexOf(o) >= 0);
+          // Lot 2g : niveau et option lus dans le profil (data/diplome.js) ; repli sur l'ancien test
+          var pNiv = (typeof profilDeClasse === "function") ? profilDeClasse(niv) : null;
+          var va = pNiv ? ((pNiv.niveau === "2nde") ? (o === "2nde") : (o === "commun" || o === pNiv.option))
+                        : ((niv === "2nde") ? (o === "2nde") : (o === "commun" || niv.indexOf(o) >= 0));
           if(va && !r.resultats.some(function(y){ return y.m === m; })) r.resultats.push(x);
         });
       }

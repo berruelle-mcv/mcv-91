@@ -79,14 +79,31 @@ async function chargerProgressionsClasse(eleves){
   }));
 }
 
+// Lot 2g (18/12/2026) : option d'un élève pour la Vue classe = celle de son PROFIL (profil.js),
+// jamais le nom de sa classe. Profil inconnu ou classe sans parcours → null (affichage neutre).
+// Une chaîne reçue à la place d'un élève (ancien appel) est traitée avec l'ancien test sur le nom.
+function optionPourVueClasse(eleve){
+  if(eleve && typeof eleve === 'object' && typeof optionDeLEleve === 'function') return optionDeLEleve(eleve);
+  const c = String((eleve && typeof eleve === 'object') ? (eleve.classe_libelle || '') : (eleve || '')).toUpperCase();
+  return c.includes('PVOC') ? 'PVOC' : c.includes('AGEC') ? 'AGEC' : null;
+}
+// Couleur d'un onglet / d'une carte de classe : couleur du profil de ses élèves (data/univers.js)
+function couleurOngletClasse(libelle, defaut){
+  defaut = defaut || 'var(--th-principal)';
+  if(typeof couleurClasseAffichee === 'function') return couleurClasseAffichee(libelle, ELEVES_SERVEUR, defaut);
+  const c = String(libelle || '');
+  return c.indexOf('2nde') >= 0 ? '#2E7D5E' : c.indexOf('Term') >= 0 ? '#7B2D42' : defaut;
+}
+
 // Libellé de "posture" pro selon le score — miroir des paliers du tableau de bord élève (dashboard.js)
-function posturePourScore(score, classeLibelle){
-  const c = (classeLibelle || '').toUpperCase();
-  const paliers = c.includes('PVOC') ? [
+// (2e paramètre : l'élève de /api/eleves — lot 2g)
+function posturePourScore(score, eleve){
+  const opt = optionPourVueClasse(eleve);
+  const paliers = opt === 'PVOC' ? [
     {min:0,max:24,label:'Nouveau collaborateur'},{min:25,max:49,label:'Chargé de prospection'},
     {min:50,max:74,label:'Commercial terrain'},{min:75,max:89,label:'Négociateur confirmé'},
     {min:90,max:100,label:'Expert LABORO'}
-  ] : c.includes('AGEC') ? [
+  ] : opt === 'AGEC' ? [
     {min:0,max:24,label:'Nouveau collaborateur'},{min:25,max:49,label:'Équipier commercial'},
     {min:50,max:74,label:'Conseiller de vente'},{min:75,max:89,label:'Animateur commercial'},
     {min:90,max:100,label:'Expert LABORO'}
@@ -101,11 +118,12 @@ function posturePourScore(score, classeLibelle){
 
 // Niveau de compétence combiné pour la colonne "G4", selon le parcours de l'élève
 // (miroir de la consolidation C4A.x→G4A / B4.x→G4B faite ailleurs sur la plateforme — gUD() dans app.js)
-function niveauG4PourEleve(ud, classeLibelle){
-  const c = (classeLibelle || '').toUpperCase();
-  if(c.includes('AGEC')) return Math.max(calcNiveauComp('C4A', ud), calcNiveauComp('G4A', ud));
-  if(c.includes('PVOC')) return Math.max(calcNiveauComp('B4', ud), calcNiveauComp('G4B', ud));
-  return null; // 2nde : pas de bloc 4
+// (2e paramètre : l'élève de /api/eleves — lot 2g)
+function niveauG4PourEleve(ud, eleve){
+  const opt = optionPourVueClasse(eleve);
+  if(opt === 'AGEC') return Math.max(calcNiveauComp('C4A', ud), calcNiveauComp('G4A', ud));
+  if(opt === 'PVOC') return Math.max(calcNiveauComp('B4', ud), calcNiveauComp('G4B', ud));
+  return null; // 2nde ou profil inconnu : pas de bloc 4
 }
 
 function badgeNiveau(n){
@@ -129,7 +147,7 @@ function afficherClasse(){
       + '<span class="cls-count">' + eleves.length + '</span></div>'
       + classes.map(function(cls){
           const n = eleves.filter(e => (e.classe_libelle||'Sans classe')===cls).length;
-          const clsColor = cls.indexOf('2nde')>=0 ? '#2E7D5E' : cls.indexOf('Term')>=0 ? '#7B2D42' : 'var(--th-principal)';
+          const clsColor = couleurOngletClasse(cls);
           const activeStyle = classeFiltre===cls ? ('background:'+clsColor+';color:#fff;border-color:'+clsColor) : ('border-color:'+clsColor+';color:'+clsColor);
           return '<div class="cls-tab' + (classeFiltre===cls?' on':'') + '" onclick="filtrerClasse(\'' + cls + '\')" style="' + activeStyle + '">'
             + cls + ' <span style="font-size:9px;background:var(--th-voile);color:var(--th-principal);padding:1px 5px;border-radius:8px">' + n + '</span></div>';
@@ -186,8 +204,8 @@ function afficherClasse(){
     const done = Object.values(ud.missions).filter(function(m){ return m.status === 'done'; });
     const score = (typeof calcScore === 'function') ? calcScore(ud) : 0;
     const c1 = calcNiveauComp('C1', ud), c2 = calcNiveauComp('C2', ud), c3 = calcNiveauComp('C3', ud);
-    const g4 = niveauG4PourEleve(ud, cls);
-    const posture = done.length ? posturePourScore(score, cls) : '—';
+    const g4 = niveauG4PourEleve(ud, e);
+    const posture = done.length ? posturePourScore(score, e) : '—';
     const moy = done.length ? (done.reduce(function(a,m){ return a + (m.score||0); },0) / done.length).toFixed(1) : '—';
     const btnReset = '<button onclick="event.stopPropagation();resetMdpEleve(\'' + e.id + '\',\'' + nomAffPropre + '\')" '
       + 'title="Réinitialiser le mot de passe" '
@@ -430,8 +448,8 @@ function exporterClasse(){
     const done = Object.values(ud.missions).filter(function(m){ return m.status === 'done'; });
     const score = (typeof calcScore === 'function') ? calcScore(ud) : 0;
     const c1 = calcNiveauComp('C1', ud), c2 = calcNiveauComp('C2', ud), c3 = calcNiveauComp('C3', ud);
-    const g4 = niveauG4PourEleve(ud, e.classe_libelle);
-    const posture = done.length ? posturePourScore(score, e.classe_libelle) : '';
+    const g4 = niveauG4PourEleve(ud, e);
+    const posture = done.length ? posturePourScore(score, e) : '';
     const moy = done.length ? (done.reduce(function(a,m){ return a + (m.score||0); },0) / done.length).toFixed(1) : '';
     lignes.push([
       e.nom || '', e.prenom || '', e.email || '', e.classe_libelle || '', e.groupe || '',

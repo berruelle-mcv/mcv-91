@@ -13,6 +13,19 @@
 //   Au chargement, une auto-vérification compare nouveau et ancien résultat
 //   pour chaque profil : console, préfixe [PROFIL]. Rien à l'écran.
 //   Identique dans tous les univers — ne rien y mettre de propre à un univers.
+//
+//   Lot 2g (18/12/2026) — côté ENSEIGNANT. Règle : on ne décide JAMAIS d'après le
+//   nom d'une classe (texte libre choisi par chaque enseignant). Le serveur envoie,
+//   pour chaque élève de GET /api/eleves, le champ « classe » = identifiant de profil
+//   calculé depuis le PARCOURS de sa classe (même calcul qu'à la connexion de l'élève).
+//   profilDeClasse(id)       → profil de DIPLOME.profils dont l'id est EXACTEMENT id, sinon null
+//   optionDeLEleve(e)        → "AGEC" | "PVOC" | null pour un élève de /api/eleves
+//                              (profil inconnu ou classe sans parcours → null : affichage neutre)
+//   couleurProfil(id)        → couleur du profil dans LABORO_CONFIG.niveaux (data/univers.js), sinon null
+//   couleurClasseAffichee(libelle, eleves, defaut)
+//                            → couleur d'une classe affichée (onglets, cartes) : celle du profil
+//                              commun à ses élèves ; sinon (aucun ou plusieurs profils) → defaut
+//   Seul repli sur le nom de la classe : data/diplome.js absent (ancien comportement exact).
 // ================================================
 (function(){
   function lireDiplome(){
@@ -28,6 +41,9 @@
       else if(String(p.id).toUpperCase() === cu) approx = p;
     });
     return exact || approx;
+  }
+  function lireConfig(){
+    try { return Function('return typeof LABORO_CONFIG !== "undefined" ? LABORO_CONFIG : null;')() || {}; } catch(e){ return {}; }
   }
   // Anciens tests du moteur, recopiés tels quels (repli)
   function ancienneOption(classe){
@@ -56,6 +72,46 @@
     return String(classe).toUpperCase() === String(id).toUpperCase();
   };
 
+  // ── Lot 2g : côté enseignant (voir l'en-tête) ──
+  // Anciens tests sur le NOM de la classe (repli si data/diplome.js est absent)
+  function ancienneOptionNom(libelle){
+    var c = String(libelle || '').toUpperCase();
+    return c.indexOf('AGEC') >= 0 ? 'AGEC' : c.indexOf('PVOC') >= 0 ? 'PVOC' : null;
+  }
+  function ancienneCouleurNom(libelle, defaut){
+    var c = String(libelle || '');
+    return c.indexOf('2nde') >= 0 ? '#2E7D5E' : c.indexOf('Term') >= 0 ? '#7B2D42' : defaut;
+  }
+  window.profilDeClasse = function(id){
+    var D = lireDiplome();
+    if(!D || !Array.isArray(D.profils) || id == null) return null;
+    for(var i = 0; i < D.profils.length; i++){ if(D.profils[i].id === id) return D.profils[i]; }
+    return null;
+  };
+  window.optionDeLEleve = function(e){
+    if(!e) return null;
+    if(!lireDiplome()) return ancienneOptionNom(e.classe_libelle);
+    var p = window.profilDeClasse(e.classe);
+    return p ? (p.option || null) : null;
+  };
+  window.couleurProfil = function(id){
+    var niv = lireConfig().niveaux || [];
+    for(var i = 0; i < niv.length; i++){
+      if(niv[i] && niv[i].id === id) return /^#[0-9A-Fa-f]{3,8}$/.test(niv[i].couleur || '') ? niv[i].couleur : null;
+    }
+    return null;
+  };
+  window.couleurClasseAffichee = function(libelle, eleves, defaut){
+    defaut = defaut || 'var(--th-principal)';
+    if(!lireDiplome()) return ancienneCouleurNom(libelle, defaut);
+    var ids = {};
+    (eleves || []).forEach(function(e){
+      if(e && (e.classe_libelle || 'Sans classe') === libelle && e.classe) ids[e.classe] = 1;
+    });
+    var k = Object.keys(ids);
+    return (k.length === 1 && window.couleurProfil(k[0])) || defaut;
+  };
+
   function autoVerification(){
     var D = lireDiplome();
     if(!D){ console.info('[PROFIL] data/diplome.js absent : anciens tests utilisés partout.'); return; }
@@ -74,7 +130,11 @@
     });
     if(ecarts.length) console.warn('[PROFIL] ⚠️ ' + ecarts.length + ' écart(s) entre diplome.js et les anciens tests :\n- ' + ecarts.join('\n- '));
     else console.info('[PROFIL] ✅ ' + n + ' classes vérifiées : diplome.js donne les mêmes résultats que les anciens tests');
-    window.PROFIL_VERIF = { classes: n, ecarts: ecarts };
+    // Lot 2g : chaque profil du diplôme doit avoir sa couleur dans data/univers.js (onglets de classe côté enseignant)
+    var sansCouleur = (D.profils || []).filter(function(p){ return !window.couleurProfil(p.id); }).map(function(p){ return p.id; });
+    if(sansCouleur.length) console.warn('[PROFIL] ⚠️ profil(s) sans couleur dans data/univers.js (niveaux[].couleur) : ' + sansCouleur.join(', ') + ' → couleur du thème');
+    else console.info('[PROFIL] ✅ couleurs : ' + (D.profils || []).length + ' profil(s) ont leur couleur dans data/univers.js');
+    window.PROFIL_VERIF = { classes: n, ecarts: ecarts, sansCouleur: sansCouleur };
   }
   function lancer(){ try { autoVerification(); } catch(e){ console.warn('[PROFIL] auto-vérification interrompue :', e); } }
   if(document.readyState === 'complete') setTimeout(lancer, 0);

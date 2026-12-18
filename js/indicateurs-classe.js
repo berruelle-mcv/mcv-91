@@ -87,7 +87,7 @@
         e: e, rendues: nbRendues, validees: nbVal, moyenne: nbE ? sommeE / nbE : null,
         score: (typeof calcScore === 'function') ? calcScore(ud) : 0,
         c1: calcNiveauComp('C1', ud), c2: calcNiveauComp('C2', ud), c3: calcNiveauComp('C3', ud),
-        g4: niveauG4PourEleve(ud, e.classe_libelle)
+        g4: niveauG4PourEleve(ud, e)   // lot 2g : profil de l'élève, pas le nom de sa classe
       };
     });
     return { st: st, rendues: rendues, validees: validees, moyenne: nbNotesVal ? sommeNotesVal / nbNotesVal : null,

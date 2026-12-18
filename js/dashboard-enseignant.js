@@ -252,7 +252,9 @@ function statsGroupeVide(){ return { eleves: 0, actifs7j: 0, validees: 0, sommeN
 // Carte de classe en bandeau (26/09/2026) : chiffres · podium · comparaison G1 / G2
 function blocClasses(d){
   const cartes = d.classes.map(function(c){
-    const couleur = c.nom.indexOf('2nde') >= 0 ? '#2E7D5E' : c.nom.indexOf('Term') >= 0 ? '#7B2D42' : 'var(--th-principal)';
+    // Lot 2g : couleur du profil des élèves de la classe (data/univers.js), pas d'après son nom
+    const couleur = (typeof couleurOngletClasse === 'function') ? couleurOngletClasse(c.nom)
+      : (c.nom.indexOf('2nde') >= 0 ? '#2E7D5E' : c.nom.indexOf('Term') >= 0 ? '#7B2D42' : 'var(--th-principal)');
     const moy = c.nbNotes ? (c.sommeNotes / c.nbNotes) : null;
     const pctActifs = c.eleves ? Math.round(c.actifs7j / c.eleves * 100) : 0;
     const ligne = function(label, val){ return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0"><span style="color:var(--gm)">' + label + '</span><strong>' + val + '</strong></div>'; };
@@ -365,7 +367,8 @@ function ongletsClasses(d){
   if(d.toutesClasses.length <= 1) return '';
   const onglet = function(val, label, nb){
     const on = d.classeChoisie === val;
-    const coul = !val ? 'var(--th-fonce)' : val.indexOf('2nde') >= 0 ? '#2E7D5E' : val.indexOf('Term') >= 0 ? '#7B2D42' : 'var(--th-principal)';
+    const coul = !val ? 'var(--th-fonce)' : (typeof couleurOngletClasse === 'function') ? couleurOngletClasse(val)
+      : (val.indexOf('2nde') >= 0 ? '#2E7D5E' : val.indexOf('Term') >= 0 ? '#7B2D42' : 'var(--th-principal)');
     return '<button onclick="choisirClasseDashboard(\'' + val.replace(/'/g, "\\'") + '\')" style="padding:9px 16px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:800;'
       + (on ? 'background:' + coul + ';color:#fff;border:2px solid ' + coul + ';box-shadow:0 2px 8px rgba(0,0,0,.12)' : 'background:#fff;color:' + coul + ';border:2px solid #E2E8F0') + '">'
       + label + (nb != null ? ' <span style="font-size:11px;font-weight:600;opacity:.8">' + nb + '</span>' : '') + '</button>';

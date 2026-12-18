@@ -43,10 +43,13 @@ async function renderCompetencesEnseignant(){
   // G4A/G4B ne concernent que les élèves AGEC/PVOC respectivement (2nde n'a pas de bloc 4) ;
   // les missions portent comp:'C4A.x'/'B4.x', pas 'G4A.x'/'G4B.x' — d'où le calcNiveauComp
   // sur les deux clés (miroir de niveauG4PourEleve dans classe-serveur.js).
+  // Lot 2g (18/12/2026) : option lue dans le PROFIL de l'élève (profil.js), jamais dans le nom de sa classe.
   function eleveConcerne(e, c){
     if(c.code !== 'G4A' && c.code !== 'G4B') return true;
-    const cl = (e.classe_libelle || '').toUpperCase();
-    return c.code === 'G4A' ? cl.includes('AGEC') : cl.includes('PVOC');
+    let opt;
+    if(typeof optionDeLEleve === 'function') opt = optionDeLEleve(e);
+    else { const cl = (e.classe_libelle || '').toUpperCase(); opt = cl.includes('AGEC') ? 'AGEC' : cl.includes('PVOC') ? 'PVOC' : null; }
+    return c.code === 'G4A' ? opt === 'AGEC' : opt === 'PVOC';
   }
   function niveauPourCompetence(c, ud){
     if(c.code === 'G4A') return Math.max(calcNiveauComp('C4A', ud), calcNiveauComp('G4A', ud));
