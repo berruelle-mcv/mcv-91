@@ -1,6 +1,6 @@
 // ================================================
 //   LABORO — Moteur commun : habillage par profil (lot 3 du « modèle de diplôme »)
-//   18/12/2026 — lot 3a : intitulés de poste.
+//   18/12/2026 — lot 3a : intitulés de poste ; lot 3b : messages du tuteur.
 //
 //   Le DIPLÔME (data/diplome.js) décrit la structure : profils, niveaux, options…
 //   L'HABILLAGE (data/univers.js) décrit les textes propres à un univers : intitulés
@@ -18,6 +18,8 @@
 //
 //   habillagePour(table, profilId) → valeur trouvée, ou null
 //   intitulePoste(profilId)        → LABORO_CONFIG.postes[…].titre, ou null
+//   messageTuteur(situation, profilId) → LABORO_CONFIG.messages_tuteur[situation][…], ou null
+//   remplirTexte(texte, valeurs)   → remplace {cle} par valeurs.cle (clé inconnue : laissée telle quelle)
 //
 //   Jamais d'écran cassé : l'appelant affiche un texte neutre si rien n'est trouvé.
 //   Au chargement, le vérificateur signale les manques en console (préfixe [HABILLAGE]).
@@ -79,6 +81,21 @@
     return t || null;
   };
 
+  // ── Lot 3b : messages du tuteur (LABORO_CONFIG.messages_tuteur) ──
+  // La table est rangée par SITUATION, puis par profil / option / niveau / defaut.
+  var SITUATIONS = ['premiere_connexion', 'missions_en_attente', 'moyenne_faible', 'moyenne_forte', 'sprint_final', 'periodes'];
+  window.messageTuteur = function(situation, profilId){
+    var mt = lireConfig().messages_tuteur;
+    if(!mt || typeof mt !== 'object') return null;
+    return window.habillagePour(mt[situation], profilId);
+  };
+  window.remplirTexte = function(texte, valeurs){
+    valeurs = valeurs || {};
+    return String(texte == null ? '' : texte).replace(/\{(\w+)\}/g, function(m, k){
+      return (Object.prototype.hasOwnProperty.call(valeurs, k) && valeurs[k] != null) ? String(valeurs[k]) : m;
+    });
+  };
+
   // ── Vérificateur (console uniquement) ──
   function verifier(){
     var D = lireDiplome();
@@ -93,7 +110,20 @@
     });
     if(manques.length) console.warn('[HABILLAGE] ⚠️ intitulé de poste manquant dans data/univers.js (postes) pour : ' + manques.join(', ') + ' → texte neutre « Collaborateur(trice) »');
     console.info('[HABILLAGE] ' + (manques.length ? '' : '✅ ') + 'intitulés de poste (' + lignes.length + '/' + D.profils.length + ' profil(s)) :\n- ' + lignes.join('\n- '));
-    window.HABILLAGE_VERIF = { postes: { trouves: lignes, manques: manques } };
+    // Lot 3b : messages du tuteur. Seule « periodes » est indispensable (message par défaut) ;
+    // les autres situations sont facultatives (le moteur passe à la suivante).
+    var mt = lireConfig().messages_tuteur, msgLignes = [], sansPeriodes = [];
+    if(!mt) console.warn('[HABILLAGE] ⚠️ aucun message du tuteur dans data/univers.js (messages_tuteur) → message neutre pour tous');
+    else {
+      D.profils.forEach(function(p){
+        var ok = SITUATIONS.filter(function(sit){ return chercher(mt[sit], p.id); });
+        if(ok.indexOf('periodes') < 0) sansPeriodes.push(p.id);
+        msgLignes.push(p.id + ' : ' + ok.length + '/' + SITUATIONS.length + (ok.length < SITUATIONS.length ? ' (sans : ' + SITUATIONS.filter(function(x){ return ok.indexOf(x) < 0; }).join(', ') + ')' : ''));
+      });
+      if(sansPeriodes.length) console.warn('[HABILLAGE] ⚠️ messages du tuteur : pas de « periodes » pour ' + sansPeriodes.join(', ') + ' → message neutre');
+      console.info('[HABILLAGE] ' + (sansPeriodes.length ? '' : '✅ ') + 'messages du tuteur (situations trouvées par profil) :\n- ' + msgLignes.join('\n- '));
+    }
+    window.HABILLAGE_VERIF = { postes: { trouves: lignes, manques: manques }, messages: { profils: msgLignes, sansPeriodes: sansPeriodes } };
   }
   function lancer(){ try { verifier(); } catch(e){ console.warn('[HABILLAGE] vérification interrompue :', e); } }
   if(document.readyState === 'complete') setTimeout(lancer, 0);

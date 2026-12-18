@@ -57,7 +57,47 @@ function profilApp(classe){
   return profilDuDiplome(classe) || null;
 }
 
+// ═══ MESSAGE DU TUTEUR (lot 3b, 18/12/2026) ═══
+// Les TEXTES sont dans data/univers.js (LABORO_CONFIG.messages_tuteur), lus par js/habillage.js
+// (profil exact → option → niveau → defaut). Ici, seulement les RÈGLES : quelle situation
+// s'applique, dans quel ordre (la première qui a un texte pour ce profil l'emporte).
+// « Enseignant » est un rôle, pas un profil : son message reste ici.
 function getMsg(classe,poste){
+  if(typeof messageTuteur !== 'function' || typeof remplirTexte !== 'function') return ancienGetMsg(classe,poste); // habillage.js absent
+  if(classe==='enseignant') return {from:'LABORO — Plateforme pédagogique',txt:"Bienvenue"+((CU&&CU.nom)?" "+CU.nom:"")+". Consultez la vue classe pour suivre vos élèves, valider les missions en attente et générer les analyses de classe."};
+  const m=new Date().getMonth(); // 0=jan, 11=dec
+  const ud=gUD();
+  const missions=Object.values(ud.missions||{});
+  const done=missions.filter(x=>x.status==='done').length;
+  const att=missions.filter(x=>x.status==='att').length;
+  const moy=done>0?Math.round(missions.filter(x=>x.status==='done'&&x.score!=null).reduce((s,x)=>s+x.score,0)/done*10)/10:0;
+  const pr=profilApp(classe);
+  const isTerminale = pr ? pr.niveau==='term' : String(classe||'').includes('Term');
+  const sprintFinal=isTerminale&&m>=2; // mars à décembre en Terminale
+  const R=getResp(), T=getTutrice();
+  const valeurs={ nom_court:getNomCourt(), resp_nom:R.nom, resp_poste:R.poste, tutrice_nom:T.nom, tutrice_poste:T.poste, att:att, moy:moy, done:done };
+  const signe=de=>{ const p=(de==='tutrice')?T:R; return p.nom+' — '+p.poste; };
+  const essai=sit=>{ const e=messageTuteur(sit,classe); return (e&&typeof e.texte==='string')?{from:signe(e.de),txt:remplirTexte(e.texte,valeurs)}:null; };
+  let r=null;
+  if(done===0&&att===0) r=essai('premiere_connexion');
+  if(!r&&att>=2) r=essai('missions_en_attente');
+  if(!r&&done>=3&&moy<10) r=essai('moyenne_faible');
+  if(!r&&done>=3&&moy>=15) r=essai('moyenne_forte');
+  if(!r&&sprintFinal) r=essai('sprint_final');
+  if(r) return r;
+  // Message selon la période, compté en mois de l'ANNÉE SCOLAIRE (0 = septembre)
+  const per=messageTuteur('periodes',classe);
+  const mScolaire=(m+4)%12;
+  if(per&&Array.isArray(per.textes)&&per.textes.length){
+    const t=per.textes.find(x=>mScolaire>=x.debut&&mScolaire<=x.fin)||per.textes[per.textes.length-1];
+    return {from:signe(per.de),txt:remplirTexte(t.texte,valeurs)};
+  }
+  // Aucun texte pour ce profil : message neutre (signalé par le vérificateur [HABILLAGE])
+  return {from:signe('responsable'),txt:remplirTexte("Bienvenue chez {nom_court} ! Lis bien la ressource avant chaque mission.",valeurs)};
+}
+
+// Ancien message du tuteur (textes écrits ici) : repli UNIQUEMENT si js/habillage.js est absent → lot 6
+function ancienGetMsg(classe,poste){
   const m=new Date().getMonth(); // 0=jan, 11=dec
   const ud=gUD();
   const missions=Object.values(ud.missions||{});
