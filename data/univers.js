@@ -76,43 +76,6 @@ var LABORO_CONFIG = {
     "accent_1ere": "#1565C0",
     "accent_term": "#6A1B4D"
   },
-  "score": {
-    "poids_missions": 60,
-    "poids_competences": 20,
-    "poids_reflexivite": 20,
-    "paliers": [
-      {
-        "min": 0,
-        "max": 24,
-        "label": "Stagiaire",
-        "emoji": "🌱"
-      },
-      {
-        "min": 25,
-        "max": 49,
-        "label": "Assistant commercial",
-        "emoji": "📋"
-      },
-      {
-        "min": 50,
-        "max": 74,
-        "label": "Conseiller de vente",
-        "emoji": "💼"
-      },
-      {
-        "min": 75,
-        "max": 89,
-        "label": "Commercial confirmé",
-        "emoji": "🏆"
-      },
-      {
-        "min": 90,
-        "max": 100,
-        "label": "Expert LABORO",
-        "emoji": "⭐"
-      }
-    ]
-  },
   "fichiers_data": {
     "missions": "data/missions.js",
     "competences": "data/competences.js",
@@ -671,4 +634,28 @@ LABORO_CONFIG.messages_tuteur = {
       { debut: 9, fin: 11, texte: "{done} missions validées cette année — du bon travail. Profite de l'été pour consolider." }
     ] }
   }
+};
+
+// ═══ Postures (lot 3c du « modèle de diplôme », 18/12/2026) ═══
+// Libellé affiché selon le SCORE LABORO de l'élève (/100) : tableau de bord de l'élève
+// (sous son nom) et Vue classe de l'enseignant (colonne Posture, export). UNE SEULE SOURCE.
+// Rangées par profil, option ou niveau (règle de js/habillage.js : profil exact → option →
+// niveau → defaut). Chaque liste : 5 paliers { min, max, label, emoji } couvrant 0 à 100.
+// Remplace l'ancienne rubrique « score » de ce fichier, qui n'était lue par aucune ligne du moteur.
+// « defaut » : 2nde et tout profil sans liste propre.
+LABORO_CONFIG.postures = {
+  "defaut": [
+    { min: 0, max: 24, label: "Nouveau collaborateur", emoji: "🌱" },
+    { min: 25, max: 49, label: "Équipier commercial", emoji: "📋" },
+    { min: 50, max: 74, label: "Conseiller de vente", emoji: "💼" },
+    { min: 75, max: 89, label: "Commercial confirmé", emoji: "🏆" },
+    { min: 90, max: 100, label: "Expert LABORO", emoji: "⭐" }
+  ],
+  "AGEC": [
+    { min: 0, max: 24, label: "Nouveau collaborateur", emoji: "🌱" },
+    { min: 25, max: 49, label: "Équipier commercial", emoji: "📋" },
+    { min: 50, max: 74, label: "Conseiller de vente", emoji: "💼" },
+    { min: 75, max: 89, label: "Animateur commercial", emoji: "🏆" },
+    { min: 90, max: 100, label: "Expert LABORO", emoji: "⭐" }
+  ]
 };
