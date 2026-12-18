@@ -43,6 +43,7 @@ var LABORO_CONFIG = {
     {
       "id": "2nde",
       "label": "2nde",
+      "badge": "2nde Pro",
       "couleur": "#2E7D32",
       "ordre": 1
     },
@@ -659,3 +660,68 @@ LABORO_CONFIG.postures = {
     { min: 90, max: 100, label: "Expert LABORO", emoji: "⭐" }
   ]
 };
+
+// ═══ Accueil de l'élève, écran 3 (lot 4d du « modèle de diplôme », 18/12/2026) ═══
+// Textes recopiés à l'identique depuis js/auth.js. Rangés par profil / option / niveau / defaut
+// (règle de js/habillage.js). « modele » choisit la mise en page du moteur :
+//   decouverte : 3 étapes illustrées (surtitre, titre, sous_titre, etapes[{titre, texte}])
+//   etapes     : 3 étapes numérotées (titre, sous_titre, etapes)
+//   epreuves   : les épreuves du diplôme (data/diplome.js, titre_court/contenu) — titre, sous_titre,
+//                prefixe_epreuve, conseil_portfolio (affiché seulement si le profil a un portfolio)
+// Variable : {nom_court}. Sans entrée pour un profil, le moteur utilise des textes neutres.
+LABORO_CONFIG.accueil = {
+  "2nde": {
+    "modele": "decouverte",
+    "surtitre": "Mode d'emploi",
+    "titre": "Comment ça fonctionne ?",
+    "sous_titre": "3 étapes simples pour chaque mission.",
+    "etapes": [
+      {
+        "titre": "📚 Tu apprends la notion",
+        "texte": "Chaque mission commence par une ressource courte. Lis-la — elle contient tout ce qu'il faut savoir."
+      },
+      {
+        "titre": "✍️ Tu réponds aux questions",
+        "texte": "Des situations réelles chez {nom_court} — tu observes, tu identifies, tu complètes. C'est guidé."
+      },
+      {
+        "titre": "⭐ Tu progresses",
+        "texte": "Ton enseignant valide tes réponses. Tu montes en compétences et tu débloques de nouvelles missions."
+      }
+    ]
+  },
+  "1ere": {
+    "modele": "etapes",
+    "titre": "Comment ça fonctionne ?",
+    "sous_titre": "Tu connais déjà les bases. Cette année on va plus loin — missions plus complexes, contextes B2B, gestion de la relation client.",
+    "etapes": [
+      {
+        "titre": "📚 Lis la ressource",
+        "texte": "Chaque mission inclut la méthode. Lis-la avant d'agir — même si tu penses connaître."
+      },
+      {
+        "titre": "✍️ Produis en autonomie",
+        "texte": "Les questions de 1ère demandent de vrais arguments, des calculs, des analyses. Pas de QCM."
+      },
+      {
+        "titre": "⭐ Progresse et monte en compétences",
+        "texte": "Ton score et ton niveau de maîtrise sont suivis par ton enseignant. Vise le niveau Professionnel compétent ou Professionnel performant."
+      }
+    ]
+  },
+  "term": {
+    "modele": "epreuves",
+    "titre": "Prêt(e) pour les CCF ?",
+    "sous_titre": "Cette année, tu passes tes épreuves de certification. LABORO t'y prépare directement.",
+    "prefixe_epreuve": "Sous-épreuve",
+    "conseil_portfolio": "<strong>Ton portfolio LABORO</strong> reprend exactement les compétences et critères des grilles CCF. Génère-le depuis ton espace avant chaque épreuve."
+  }
+};
+
+// ═══ Message à un élève dont le profil n'a pas de portfolio (lot 4d, 18/12/2026) ═══
+// Texte recopié à l'identique depuis js/portfolio.js. Même règle de recherche. Sans entrée :
+// texte neutre du moteur (« Le portfolio n'est pas prévu à ton niveau… »).
+LABORO_CONFIG.portfolio_indisponible = {
+  "2nde": "Le portfolio CCF sera disponible à partir de la 1ère. En 2nde, tu découvres les trois univers (accueil, vente, prospection) : ta progression est enregistrée et nourrira ton portfolio plus tard."
+};
+// « badge » des niveaux (lot 4d) : texte du badge en haut de l'écran, s'il diffère du « label ».
