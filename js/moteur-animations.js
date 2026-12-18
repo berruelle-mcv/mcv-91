@@ -1171,16 +1171,15 @@
       th.insertBefore(vignette(p), th.firstChild);
     });
   }
-  // Saynète propre à la mission (variante PVOC si la classe est en PVOC,
-  // même règle que l'affichage du contexte dans js/missions.js)
+  // Saynète propre à la mission : variante de l'option de l'élève (clé = option en minuscules, ex. « pvoc »),
+  // même règle que la mise en situation (contexte_<option>) dans js/missions.js — lot 6c, toute option
   function saynetePour(m){
     var tout = (typeof SAYNETES_MISSIONS !== "undefined") ? SAYNETES_MISSIONS : {};
     var s = tout[m.id];
     if(!s) return null;
-    // Option lue dans data/diplome.js (js/profil.js, lot 2a du 10/12/2026) ; repli : ancien test
-    var pvoc = typeof CU !== "undefined" && CU && CU.classe &&
-      (typeof profilOption === "function" ? profilOption(CU.classe) === "PVOC" : String(CU.classe).indexOf("PVOC") >= 0);
-    return (pvoc && s.pvoc) ? s.pvoc : s;
+    var opt = (typeof CU !== "undefined" && CU && CU.classe && typeof profilOption === "function") ? profilOption(CU.classe) : null;
+    var variante = opt ? s[String(opt).toLowerCase()] : null;
+    return (variante && typeof variante === "object") ? variante : s;
   }
   MA.saynetePour = saynetePour;
   function insererSaynete(zone, m){

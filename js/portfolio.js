@@ -10,12 +10,8 @@ async function genererPortfolio(){
   // Côté élève, le portfolio CCF n'est pas proposé en 2nde (année transversale
   // de découverte : AGEC + PVOC + Accueil, sans logique d'épreuve CCF).
   // L'enseignant, lui, garde l'accès via la Vue classe (genererPortfolioEleveServeur).
-  // Lot 2c (12/12/2026) : niveau lu via js/profil.js, repli sur l'ancien test
-  const pfAncien2nde = !!(CU.classe && CU.classe.toUpperCase()==='2NDE');
-  const pfNiveau = (typeof profilNiveau === 'function') ? profilNiveau(CU.classe) : null;
-  // Lot 4c : portfolio prévu ou non pour ce profil (champ portfolio de data/diplome.js) ; sinon ancien test
-  const pfChamp = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'portfolio') : undefined;
-  const pfEst2nde = (pfChamp !== undefined) ? (pfChamp === false) : (pfNiveau ? pfNiveau === '2nde' : pfAncien2nde);
+  // Lot 4c : portfolio prévu ou non pour ce profil (champ portfolio de data/diplome.js) ; lot 6c : plus d'ancien test
+  const pfEst2nde = (typeof profilChamp === 'function') && profilChamp(CU.classe, 'portfolio') === false;
   if(pfEst2nde && CU.classe!=='enseignant'){
     // Lot 4d : texte lu dans data/univers.js (portfolio_indisponible, règle profil → option → niveau → defaut)
     const txtPf = (typeof habillagePour === 'function') ? habillagePour(getCfg().portfolio_indisponible, CU.classe) : null;
@@ -100,13 +96,9 @@ function afficherPortfolioDoc(ud, nom, classe){
                   : 'Professionnel débutant';
 
   // Niveau de chaque compétence (via calcNiveauComp si dispo, sinon données brutes)
-  // Cas spéciaux : G4A regroupe les missions C4A.x · G4B regroupe les missions B4.x
-  // (décalage de nomenclature entre la grille compétences et les missions).
+  // Compétence « bloc entier » → missions du bloc (lot 4a : règle de DIPLOME.blocs, profil.js)
   function niveauDe(code){
-    let codeRecherche = code;
-    if(typeof prefixeCalcul === 'function') codeRecherche = prefixeCalcul(code);   // lot 4a : règle de DIPLOME.blocs
-    else if(code === 'G4A') codeRecherche = 'C4A';
-    else if(code === 'G4B') codeRecherche = 'B4';
+    const codeRecherche = (typeof prefixeCalcul === 'function') ? prefixeCalcul(code) : code;
     if(typeof calcNiveauComp==='function') return calcNiveauComp(codeRecherche, ud);
     return ud.competences[code] || 0;
   }
@@ -123,33 +115,13 @@ function afficherPortfolioDoc(ud, nom, classe){
   const nbValidees = missionsValidees.length;
   const moyenne = nbValidees ? (missionsValidees.reduce(function(a,m){return a+m.score;},0)/nbValidees).toFixed(1) : '—';
 
-  // Regrouper les compétences par épreuve (G1→E31, G2→E32, G3→E33 en CCF ; G4/G4A/G4B→E2, épreuve écrite ponctuelle)
-  // Bloc E2 adapté à l'option de l'élève : AGEC → G4A (espace commercial),
-  // PVOC → G4B (prospection B2B). Si indéterminé (ex. enseignant), afficher les deux.
-  // Option de l'élève d'après sa classe ; à défaut, d'après l'univers s'il n'a qu'une option
-  // (LABORO Auto : bloc 4B seulement).
+  // Épreuves et compétences regroupées : lues dans DIPLOME.epreuves (profil.js, lot 4b). Lot 6c : plus de liste
+  // du Bac Pro MCV dans le moteur. Option de l'élève d'après son profil ; à défaut, celle de la plateforme si elle
+  // n'en a qu'une (LABORO_CONFIG.options) ; sinon aucune (ex. enseignant : toutes les options de l'épreuve).
   const optUnivers = (getCfg().options || []).map(function(o){ return o.id; });
-  // Lot 2c (12/12/2026) : option lue via js/profil.js ; si elle est inconnue, ancien test sur le nom
   const optProfil = (typeof profilOption === 'function') ? profilOption(classe) : null;
-  const clsMaj = (classe || '').toUpperCase();
-  const estAGEC = (optProfil ? optProfil === 'AGEC' : clsMaj.includes('AGEC')) || (optUnivers.length === 1 && optUnivers[0] === 'AGEC');
-  const estPVOC = (optProfil ? optProfil === 'PVOC' : clsMaj.includes('PVOC')) || (optUnivers.length === 1 && optUnivers[0] === 'PVOC');
-  // (« G4 » = bloc 4 sans distinction d'option, utilisé par les univers à option unique)
-  const groupesE2 = (estAGEC ? ['G4A'] : estPVOC ? ['G4B'] : ['G4A','G4B']).concat(['G4']);
-  // Intitulés officiels des blocs 4A / 4B (référentiel du Bac Pro MCV)
-  const titreE2 = estAGEC ? 'Animer et gérer l\'espace commercial'
-                : estPVOC ? 'Prospecter et valoriser l\'offre commerciale'
-                : 'Animer et gérer l\'espace commercial / Prospecter et valoriser l\'offre commerciale';
-
-  // Lot 4b (18/12/2026) : épreuves lues dans DIPLOME.epreuves (profil.js) ; liste ci-dessous = repli (lot 6)
-  const optionPortfolio = estAGEC ? 'AGEC' : estPVOC ? 'PVOC' : (optProfil || null);
-  const epreuvesDiplome = (typeof epreuvesPortfolio === 'function') ? epreuvesPortfolio(optionPortfolio) : null;
-  const epreuves = epreuvesDiplome || [
-    { code:'E31', titre:'Vente-conseil (bloc 1 · Conseiller et vendre)', coef:'Coef. 3', groupes:['G1'] },
-    { code:'E32', titre:'Suivi des ventes (bloc 2 · Suivre les ventes)', coef:'Coef. 2', groupes:['G2'] },
-    { code:'E33', titre:'Fidélisation de la clientèle et développement de la relation client (bloc 3)', coef:'Coef. 3', groupes:['G3'] },
-    { code:'E2',  titre:titreE2,                          coef:'Bloc 4 · coef. 4 · épreuve écrite ponctuelle (hors CCF)',  groupes:groupesE2 },
-  ];
+  const optionPortfolio = optProfil || (optUnivers.length === 1 ? optUnivers[0] : null);
+  const epreuves = ((typeof epreuvesPortfolio === 'function') ? epreuvesPortfolio(optionPortfolio) : null) || [];
 
   // Construire les cartes de compétences par épreuve
   function carteComp(c){
@@ -206,12 +178,12 @@ function afficherPortfolioDoc(ud, nom, classe){
   const sansPortfolio = (typeof profilChamp === 'function') && profilChamp(classe, 'portfolio') === false;
   const titreDoc = sansPortfolio ? 'Fiche de suivi de l\'élève' : 'Portfolio d\'activités professionnelles';
   // La mention « aligné grilles CCF » seulement si le diplôme a des épreuves en CCF (data/diplome.js, mode)
-  const diplomeCCF = !(typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.epreuves)) || DIPLOME.epreuves.some(function(e){ return e.mode === 'CCF'; });
+  const diplomeCCF = (typeof DIPLOME !== 'undefined' && DIPLOME && Array.isArray(DIPLOME.epreuves)) && DIPLOME.epreuves.some(function(e){ return e.mode === 'CCF'; });
   const titrePositionnement = (sansPortfolio || !diplomeCCF) ? 'Positionnement par compétence' : 'Positionnement par compétence — aligné grilles CCF';
 
   // 18/12/2026 (validé par Pascal) : libellé du profil (data/univers.js) au lieu de son code technique
   // (« 1ère AGEC » plutôt que « 1ere-AGEC ») ; sans classe : nom du diplôme (data/diplome.js)
-  const nomDiplome = (typeof DIPLOME !== 'undefined' && DIPLOME && DIPLOME.nom) ? DIPLOME.nom : 'Bac Pro MCV';
+  const nomDiplome = (typeof DIPLOME !== 'undefined' && DIPLOME && DIPLOME.nom) ? DIPLOME.nom : '';
   const classeAffichee = classe ? (((typeof libelleNiveauUnivers === 'function') && libelleNiveauUnivers(classe)) || classe) : '';
 
   // Date du jour

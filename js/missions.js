@@ -9,16 +9,21 @@
 // Détermine quelle ressource "Apprendre avant de faire" afficher pour une
 // compétence donnée. Centralisé ici (au lieu d'être dupliqué à 3 endroits)
 // pour n'avoir qu'un seul endroit à faire évoluer.
+// Lot 6c (18/12/2026) : plus de codes du Bac Pro MCV ici. Clé = la compétence de la mission si
+// data/competences.js a une fiche pour elle (RES[comp] ou RES[comp-Pn]) ; sinon le BLOC de la mission
+// (DIPLOME.blocs, préfixe « filtre » le plus long — ex. C4A.2 → G4A) s'il a une fiche ; sinon la compétence
+// transversale (DIPLOME.transversales — ex. ACC.1 → ACC) ; sinon la compétence elle-même.
 function getResKey(comp){
   if(!comp) return comp;
-  if(comp.startsWith('ACC')) return 'ACC';
-  if(comp.startsWith('G4A')||comp.startsWith('C4A')) return 'G4A';
-  if(comp.startsWith('G4B')) return 'G4B';
-  if(comp.startsWith('B4.1')) return 'B4.1';
-  if(comp.startsWith('B4.2')) return 'B4.2';
-  if(comp.startsWith('B4.3')) return 'B4.3';
-  if(comp.startsWith('B4.4')) return 'B4.4';
-  if(comp.startsWith('B4.5')) return 'B4.5';
+  const R = (typeof RES !== 'undefined' && RES) || {};
+  const aFiche = function(k){ return !!R[k] || [1,2,3,4].some(function(p){ return !!R[k + '-P' + p]; }); };
+  if(aFiche(comp)) return comp;
+  const D = (typeof DIPLOME !== 'undefined' && DIPLOME) || {};
+  let bloc = null;
+  (D.blocs || []).forEach(function(b){ if(b.filtre && comp.indexOf(b.filtre) === 0 && (!bloc || b.filtre.length > bloc.filtre.length)) bloc = b; });
+  if(bloc && aFiche(bloc.id)) return bloc.id;
+  const t = (D.transversales || []).find(function(x){ return x.code && comp.indexOf(x.code) === 0; });
+  if(t && aFiche(t.code)) return t.code;
   return comp;
 }
 
@@ -153,11 +158,9 @@ function openMission(id){
   const savedReps=ud.missions[id]?.reponses||{};
   let html='';
   if(m.dossier){html+=`<div class="doc-block"><div class="doc-lbl">Dossier documentaire — ${m.dossier.l}</div><table class="doc-t"><tbody>${m.dossier.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;}
-  // Lot 2b (12/12/2026) : profil lu via js/profil.js, repli sur l'ancien test
-  const isPVOC = (typeof profilOption === 'function') ? profilOption(CU.classe) === 'PVOC' : !!(CU.classe && CU.classe.includes('PVOC'));
   // Lot 5a (18/12/2026) : mise en situation propre à l'option de l'élève = champ « contexte_<option> »
   // de la mission (ex. contexte_pvoc), pour n'importe quelle option de n'importe quel diplôme ; sinon contexte.
-  const optCtx = (typeof profilOption === 'function') ? profilOption(CU.classe) : (isPVOC ? 'PVOC' : null);
+  const optCtx = (typeof profilOption === 'function') ? profilOption(CU.classe) : null;
   const ctxOption = optCtx ? m['contexte_' + String(optCtx).toLowerCase()] : null;
   const contexteAffiche = ctxOption || m.contexte;
   // ── Objectif de la mission (Axe 1 — compétence explicite) ──
@@ -187,7 +190,7 @@ function openMission(id){
   const rfSaved=savedReps[rfQid]||'';
   // Lot 4c (18/12/2026) : réflexivité prévue ou non pour ce profil (champ reflexivite de data/diplome.js)
   const rfChamp = (typeof profilChamp === 'function') ? profilChamp(CU.classe, 'reflexivite') : undefined;
-  const is2nde = (rfChamp !== undefined) ? (rfChamp === false) : ((typeof profilNiveau === 'function') ? profilNiveau(CU.classe) === '2nde' : CU.classe === '2nde');
+  const is2nde = rfChamp === false;   // lot 6c : plus d'ancien test « 2nde »
   if(!is2nde&&m.reflexivite>0){
     // ── Axe 2 : question de réflexivité précise ou générique selon la mission ──
     const reflexQ={3:"Si tu devais expliquer à un jury professionnel comment tu as traité cette situation, que dirais-tu ? Qu'aurais-tu pu faire différemment ?",4:"En prenant du recul sur cette mission : comment ta pratique a-t-elle évolué ? En quoi cette compétence est-elle transférable à d'autres situations professionnelles ?"};
@@ -533,16 +536,10 @@ function renderCompetences(){
   // missions C4A.x / B4.x (même règle que la vue enseignant, teacher.js) — 15/10/2026.
   const clsComp = (CU && CU.classe) || '';
   // Lot 4a (18/12/2026) : règle « compétence bloc entier → missions du bloc » lue dans DIPLOME.blocs (profil.js)
-  const codeCalcul = function(code){
-    if(typeof prefixeCalcul === 'function') return prefixeCalcul(code);
-    return code === 'G4A' ? 'C4A' : code === 'G4B' ? 'B4' : code;
-  };
+  const codeCalcul = function(code){ return (typeof prefixeCalcul === 'function') ? prefixeCalcul(code) : code; };
   const compsVisibles = COMP.filter(function(c){
-    if(typeof competenceVisiblePourOption === 'function' && typeof profilOption === 'function') return competenceVisiblePourOption(c.code, profilOption(clsComp));
-    // Lot 2b (12/12/2026) : option lue via js/profil.js, repli sur l'ancien test
-    if(c.code === 'G4A') return (typeof profilOption === 'function') ? profilOption(clsComp) === 'AGEC' : clsComp.includes('AGEC');
-    if(c.code === 'G4B') return (typeof profilOption === 'function') ? profilOption(clsComp) === 'PVOC' : clsComp.includes('PVOC');
-    return true;
+    // lot 6c : plus d'anciens tests G4A/G4B
+    return (typeof competenceVisiblePourOption === 'function' && typeof profilOption === 'function') ? competenceVisiblePourOption(c.code, profilOption(clsComp)) : true;
   });
   // Calcul automatique pour tous les comps
   const niveauCounts = [0,0,0,0,0];
