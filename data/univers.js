@@ -620,3 +620,55 @@ LABORO_CONFIG.agenda = [
     'Black Friday LABORO — -20% sur tout le catalogue.',
     'Cadeaux entreprise et CSE — commandes ouvertes.'
   ];
+
+// ═══ Messages du tuteur (lot 3b du « modèle de diplôme », 18/12/2026) ═══
+// Textes du bloc « Message de ton responsable » du tableau de bord élève, recopiés à
+// l'identique depuis js/app.js. Rangés par SITUATION, puis par PROFIL, OPTION ou NIVEAU (règle de
+// js/habillage.js : profil exact → option → niveau → defaut), À L'INTÉRIEUR de chaque
+// situation. Situations, dans l'ordre
+// où le moteur les teste (la première qui s'applique ET qui a un texte l'emporte) :
+//   premiere_connexion  : aucune mission faite ni en attente
+//   missions_en_attente : au moins 2 missions en attente de correction
+//   moyenne_faible      : au moins 3 missions validées, moyenne < 10
+//   moyenne_forte       : au moins 3 missions validées, moyenne ≥ 15
+//   sprint_final        : Terminale, de mars à décembre
+//   periodes            : sinon, message selon le mois de l'ANNÉE SCOLAIRE (0 = septembre)
+// « de » : qui parle — "responsable" ou "tutrice" (LABORO_CONFIG.personnages).
+// Variables remplacées par le moteur : {nom_court} {resp_nom} {resp_poste}
+// {tutrice_nom} {tutrice_poste} {att} (missions en attente) {moy} (moyenne) {done} (validées).
+// 18/12/2026 : message « missions_en_attente » de la 2nde ajouté (texte choisi par Pascal).
+LABORO_CONFIG.messages_tuteur = {
+  premiere_connexion: {
+    "2nde": { de: "responsable", texte: "Bienvenue chez {nom_court} ! Je suis {resp_nom}, {resp_poste}. Cette année tu vas découvrir nos métiers — la vente, la relation client, la gestion commerciale. Commence par explorer — lis bien la ressource avant chaque mission." },
+    "AGEC": { de: "responsable", texte: "Bienvenue dans l'équipe {nom_court} ! Je suis {resp_nom}, {resp_poste}. Ta première mission t'attend — lis bien la ressource avant de te lancer. C'est comme ça qu'on progresse ici." }
+  },
+  missions_en_attente: {
+    "2nde": { de: "responsable", texte: "{att} missions envoyées, en attente de correction — c'est du bon travail ! Pendant que je les regarde, tu peux commencer la mission suivante. Pense à bien lire la ressource avant de te lancer." },
+    "AGEC": { de: "responsable", texte: "Tu as {att} mission(s) en attente de correction — c'est bien, tu avances ! En attendant les retours, profite pour relire tes réponses et voir ce que tu ferais différemment. C'est comme ça qu'on devient meilleur." }
+  },
+  moyenne_faible: {
+    "2nde": { de: "responsable", texte: "Ta moyenne est à {moy}/20. Ce n'est pas une catastrophe, mais il faut se retrousser les manches. Lis bien les ressources avant chaque mission — elles contiennent les clés pour progresser." },
+    "AGEC": { de: "responsable", texte: "Ta moyenne est à {moy}/20 pour l'instant. Ce n'est pas là où on veut être. Je te conseille de relire les ressources avant de répondre — elles contiennent tout ce qu'il faut. Tu peux le faire, j'en suis sûr(e)." }
+  },
+  moyenne_forte: {
+    "2nde": { de: "responsable", texte: "Moyenne à {moy}/20 — félicitations ! Tu montres déjà de vraies qualités professionnelles. Continue à t'investir comme ça." },
+    "AGEC": { de: "responsable", texte: "Excellente moyenne à {moy}/20 ! C'est exactement le niveau qu'on attend d'un(e) conseiller(ère) de vente chez {nom_court}. Continue comme ça — les meilleures opportunités vont aux meilleurs. Bravo." }
+  },
+  sprint_final: {
+    "AGEC": { de: "responsable", texte: "On entre dans la dernière ligne droite ! Tes épreuves approchent. Tout ce qu'on a travaillé sur LABORO — merchandising, gestion des stocks, animation commerciale — c'est exactement ce qui sera évalué. Donne tout ce que tu as." }
+  },
+  periodes: {
+    "2nde": { de: "responsable", textes: [
+      { debut: 0, fin: 1, texte: "Bienvenue chez {nom_court} ! Commence par explorer — lis bien la ressource avant chaque mission." },
+      { debut: 2, fin: 4, texte: "Tu pars bientôt en stage. Sois curieux(se), observe comment l'entreprise fonctionne. Compare avec ce qu'on fait ici." },
+      { debut: 5, fin: 7, texte: "Bienvenue de retour ! Reprends LABORO avec ton nouveau regard professionnel." },
+      { debut: 8, fin: 11, texte: "Belle première année ! Tu repars avec de vraies bases professionnelles. Bonnes vacances !" }
+    ] },
+    "AGEC": { de: "responsable", textes: [
+      { debut: 0, fin: 2, texte: "Bonne semaine ! Chaque mission que tu fais sur LABORO te rapproche du niveau attendu en épreuve. Continue." },
+      { debut: 3, fin: 5, texte: "Tu pars bientôt en stage. Observe comment le conseil et la vente se passent dans ton entreprise — compare avec LABORO." },
+      { debut: 6, fin: 8, texte: "Content(e) de te retrouver ! Reprends LABORO là où tu t'étais arrêté(e)." },
+      { debut: 9, fin: 11, texte: "{done} missions validées cette année — du bon travail. Profite de l'été pour consolider." }
+    ] }
+  }
+};
