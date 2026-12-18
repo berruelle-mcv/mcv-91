@@ -40,10 +40,9 @@ function showLoginError(msg){
 // ── Lot 2d-c (12/12/2026) : profils et intitulés de poste ──
 // Profil de data/diplome.js dont l'id est EXACTEMENT la classe (CU.classe vient du
 // serveur sous cette forme) ; null si diplome.js manque ou si ce n'est pas un profil.
+// Lot 6e : une seule fonction « profil exact », profilDeClasse() de js/profil.js (ce nom reste pour les appelants).
 function profilDuDiplome(cls){
-  if(typeof DIPLOME === 'undefined' || !DIPLOME || !Array.isArray(DIPLOME.profils) || cls == null) return null;
-  for(let i = 0; i < DIPLOME.profils.length; i++){ if(DIPLOME.profils[i].id === cls) return DIPLOME.profils[i]; }
-  return null;
+  return (typeof profilDeClasse === 'function') ? profilDeClasse(cls) : null;
 }
 // Intitulé de poste du profil. Lot 3a (18/12/2026) : le TEXTE est lu dans data/univers.js
 // (LABORO_CONFIG.postes[…].titre) par js/habillage.js — règle profil → option → niveau → defaut.

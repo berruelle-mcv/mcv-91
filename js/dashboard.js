@@ -581,17 +581,19 @@ function isPalierUnlocked(m,ud){
   return dansListe.length===0;
 }
 
+// Lot 6e (18/12/2026) : couleur du badge = couleur du BLOC de la compétence (ou de la compétence
+// transversale), lue dans data/univers.js (LABORO_CONFIG.couleurs_blocs) ; bloc trouvé dans
+// DIPLOME.blocs (id exact, sinon préfixe « filtre » le plus long). Plus de codes en dur.
+function couleurBlocDeCode(code){
+  const C = getCfg().couleurs_blocs || {}, D = (typeof DIPLOME !== 'undefined' && DIPLOME) || {}, c = String(code || '');
+  const t = (D.transversales || []).find(function(x){ return x.code && c.indexOf(x.code) === 0; });
+  if(t) return C[t.code] || null;
+  let b = (D.blocs || []).find(function(x){ return x.id === c; }) || null;
+  if(!b) (D.blocs || []).forEach(function(x){ if(x.filtre && c.indexOf(x.filtre) === 0 && (!b || x.filtre.length > b.filtre.length)) b = x; });
+  return b ? (C[b.id] || null) : null;
+}
 function compBadge(code){
-  const colors = {
-    'C1.1':'var(--th-second)','C1.2':'var(--th-second)','C1.3':'var(--th-second)',
-    'C2.1':'#E87722','C2.1b':'#E87722','C2.2':'#E87722','C2.3':'#E87722','C2.4':'#E87722',
-    'C3.1':'#0096C7','C3.2':'#0096C7','C3.3':'#0096C7','C3.3b':'#0096C7',
-    'G4A':'var(--th-accent)','C4A.1':'var(--th-accent)','C4A.2':'var(--th-accent)','C4A.3':'var(--th-accent)','G4B':'#7B2FBE',
-    'B4.1':'#7B2FBE','B4.2':'#7B2FBE','B4.3':'#7B2FBE','B4.4':'#7B2FBE','B4.5':'#7B2FBE',
-    'SA1':'#D97706','SA2':'#D97706','SA3':'#D97706',
-    'ACC':'#E63B2E','ACC1':'#E63B2E','ACC2':'#E63B2E','ACC3':'#E63B2E','ACC4':'#E63B2E'
-  };
-  const col = hexTheme(colors[code] || '#6B7280');
+  const col = hexTheme(couleurBlocDeCode(code) || '#6B7280');
   return '<span style="background:'+col+'22;color:'+col+';font-size:9px;font-weight:800;padding:2px 7px;border-radius:6px;display:inline-block">'+codeComp(code)+'</span>';
 }
 
@@ -690,7 +692,7 @@ function renderMissions(){
       + compBadge(m.comp)
       + '<span style="background:'+pBg+';color:'+pCol+';font-size:9px;font-weight:700;padding:3px 9px;border-radius:10px">'+pLbl+'</span>'
       + '<span style="font-size:9px;color:#94A3B8;background:#F8FAFC;padding:3px 8px;border-radius:6px">'+
-        (m.option==='commun'?'Commun':m.option==='2nde'?'2nde':m.option)+
+        (m.option==='commun'?'Commun':m.option)+
         '</span>'
       + '<span style="font-size:9px;color:#94A3B8">⏱ ~55 min</span>'
       + '</div>'

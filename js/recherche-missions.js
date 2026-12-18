@@ -260,7 +260,7 @@ function lancerRechercheMissions(){
       +     '<div style="font-size:11px;color:var(--gm);margin-top:3px">'
       +       '<span class="rm-donnee" data-mid="' + rmEsc(m.id) + '"></span>'
       +       (typeof compBadge === 'function' ? compBadge(m.comp) : rmEsc(codeComp(m.comp))) + ' · Palier ' + rmEsc(m.palier)
-      +       (m.option && m.option !== 'PVOC' || (getCfg().options || []).length > 1 ? ' · ' + rmEsc(m.option) : '')
+      +       (m.option && !((getCfg().options || []).length === 1 && getCfg().options[0].id === m.option) ? ' · ' + rmEsc(m.option) : '')   /* lot 6e : option masquée seulement si c'est l'unique option de la plateforme */
       +       (partiel ? ' · <span style="color:#B45309">' + x.trouves + ' mot' + (x.trouves > 1 ? 's' : '') + ' sur ' + r.termes.length + '</span>' : '')
       +     '</div>'
       +   '</div>'

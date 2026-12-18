@@ -131,19 +131,9 @@ const gUD=()=>{
   // Mémoriser la classe de l'utilisateur courant dans ses données
   // (nécessaire pour filtrer le classement par classe).
   if(CU.classe && ud.classe !== CU.classe){ ud.classe = CU.classe; }
-  // Consolider C2.1b → C2.1 et B4.x → G4B dans la grille compétences
-  if(ud.competences){
-    if(ud.competences['C2.1b']){
-      ud.competences['C2.1']=Math.max(ud.competences['C2.1']||0,ud.competences['C2.1b']);
-    }
-    ['B4.1','B4.2','B4.3','B4.4','B4.5'].forEach(k=>{
-      if(ud.competences[k]) ud.competences['G4B']=Math.max(ud.competences['G4B']||0,ud.competences[k]);
-    });
-    // Consolider C4A.1/C4A.2/C4A.3 → G4A dans la grille compétences (miroir de B4.x → G4B)
-    ['C4A.1','C4A.2','C4A.3'].forEach(k=>{
-      if(ud.competences[k]) ud.competences['G4A']=Math.max(ud.competences['G4A']||0,ud.competences[k]);
-    });
-  }
+  // (Lot 6e, 18/12/2026 : regroupement C2.1b→C2.1, B4.x→G4B, C4A.x→G4A supprimé — il écrivait dans
+  //  ud.competences des valeurs qu'aucun écran ne lisait, tout est recalculé par calcNiveauComp ;
+  //  et « C2.1b → C2.1 » contredisait le référentiel : C2.1b est la compétence 2.2.)
   return ud;
 };
 const sUD=d=>{const s=gS();s[CU.mail]=d;sS(s)};
