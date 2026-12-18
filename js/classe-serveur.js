@@ -81,46 +81,26 @@ async function chargerProgressionsClasse(eleves){
 
 // Lot 2g (18/12/2026) : option d'un élève pour la Vue classe = celle de son PROFIL (profil.js),
 // jamais le nom de sa classe. Profil inconnu ou classe sans parcours → null (affichage neutre).
-// Une chaîne reçue à la place d'un élève (ancien appel) est traitée avec l'ancien test sur le nom.
+// Lot 6d (18/12/2026) : plus d'ancien test sur le nom (une chaîne au lieu d'un élève → null).
 function optionPourVueClasse(eleve){
-  if(eleve && typeof eleve === 'object' && typeof optionDeLEleve === 'function') return optionDeLEleve(eleve);
-  const c = String((eleve && typeof eleve === 'object') ? (eleve.classe_libelle || '') : (eleve || '')).toUpperCase();
-  return c.includes('PVOC') ? 'PVOC' : c.includes('AGEC') ? 'AGEC' : null;
+  return (eleve && typeof eleve === 'object' && typeof optionDeLEleve === 'function') ? optionDeLEleve(eleve) : null;
 }
 // Couleur d'un onglet / d'une carte de classe : couleur du profil de ses élèves (data/univers.js)
 function couleurOngletClasse(libelle, defaut){
   defaut = defaut || 'var(--th-principal)';
-  if(typeof couleurClasseAffichee === 'function') return couleurClasseAffichee(libelle, ELEVES_SERVEUR, defaut);
-  const c = String(libelle || '');
-  return c.indexOf('2nde') >= 0 ? '#2E7D5E' : c.indexOf('Term') >= 0 ? '#7B2D42' : defaut;
+  return (typeof couleurClasseAffichee === 'function') ? couleurClasseAffichee(libelle, ELEVES_SERVEUR, defaut) : defaut;
 }
 
 // Libellé de "posture" pro selon le score (2e paramètre : l'élève de /api/eleves — lot 2g).
 // Lot 3c (18/12/2026) : lu dans data/univers.js (LABORO_CONFIG.postures) par js/habillage.js,
 // avec le PROFIL de l'élève (champ « classe » envoyé par le serveur) — MÊME source que le
-// tableau de bord de l'élève. Anciennes listes ci-dessous : repli si habillage.js est absent
-// ou si on reçoit une chaîne au lieu d'un élève (lot 6).
+// tableau de bord de l'élève. Lot 6d : plus d'anciennes listes.
 function posturePourScore(score, eleve){
   if(typeof postureDuProfil === 'function' && eleve && typeof eleve === 'object'){
     const pst = postureDuProfil(eleve.classe || null, score);
     return pst ? pst.label : '—';
   }
-  const opt = optionPourVueClasse(eleve);
-  const paliers = opt === 'PVOC' ? [
-    {min:0,max:24,label:'Nouveau collaborateur'},{min:25,max:49,label:'Chargé de prospection'},
-    {min:50,max:74,label:'Commercial terrain'},{min:75,max:89,label:'Négociateur confirmé'},
-    {min:90,max:100,label:'Expert LABORO'}
-  ] : opt === 'AGEC' ? [
-    {min:0,max:24,label:'Nouveau collaborateur'},{min:25,max:49,label:'Équipier commercial'},
-    {min:50,max:74,label:'Conseiller de vente'},{min:75,max:89,label:'Animateur commercial'},
-    {min:90,max:100,label:'Expert LABORO'}
-  ] : [
-    {min:0,max:24,label:'Nouveau collaborateur'},{min:25,max:49,label:'Équipier commercial'},
-    {min:50,max:74,label:'Conseiller de vente'},{min:75,max:89,label:'Commercial confirmé'},
-    {min:90,max:100,label:'Expert LABORO'}
-  ];
-  const p = paliers.find(function(x){ return score>=x.min && score<=x.max; }) || paliers[0];
-  return p.label;
+  return '—';
 }
 
 // Niveau de compétence combiné pour la colonne "G4", selon le parcours de l'élève
@@ -128,14 +108,9 @@ function posturePourScore(score, eleve){
 // (2e paramètre : l'élève de /api/eleves — lot 2g)
 function niveauG4PourEleve(ud, eleve){
   const opt = optionPourVueClasse(eleve);
-  // Lot 4a (18/12/2026) : bloc 4 de l'option et préfixe de ses missions lus dans DIPLOME.blocs
-  if(typeof blocDeLOption === 'function'){
-    const b = blocDeLOption(opt);
-    return (b && b.filtre) ? calcNiveauComp(b.filtre, ud) : null;
-  }
-  if(opt === 'AGEC') return Math.max(calcNiveauComp('C4A', ud), calcNiveauComp('G4A', ud));
-  if(opt === 'PVOC') return Math.max(calcNiveauComp('B4', ud), calcNiveauComp('G4B', ud));
-  return null; // 2nde ou profil inconnu : pas de bloc 4
+  // Lot 4a (18/12/2026) : bloc de l'option et préfixe de ses missions lus dans DIPLOME.blocs ; lot 6d : plus d'anciens tests
+  const b = (typeof blocDeLOption === 'function') ? blocDeLOption(opt) : null;
+  return (b && b.filtre) ? calcNiveauComp(b.filtre, ud) : null; // profil sans option ou inconnu : pas de bloc d'option
 }
 
 function badgeNiveau(n){

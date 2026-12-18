@@ -17,7 +17,7 @@
 //   Routes : GET/POST /api/missions-publiees ; POST /api/missions-publiees/:id/statut
 // ================================================
 // Lot 5a (18/12/2026) : une mission dont l'« option » est un NIVEAU dont tous les profils ont
-// reflexivite: false (ex. « 2nde ») n'a pas de question de réflexivité. Repli : ancienne règle « 2nde ».
+// reflexivite: false (ex. « 2nde ») n'a pas de question de réflexivité. Lot 6d : plus d'ancienne règle « 2nde ».
 // Lot 5c : une mission « commun » est partagée par plusieurs publics du diplôme : chaque option enseignée, plus
 // les profils sans option (ex. 2nde de la famille des métiers). Une variante de mise en situation par option n'a
 // de sens que s'il y a AU MOINS DEUX publics (sinon le « contexte » commun est déjà celui de l'unique public).
@@ -26,7 +26,6 @@ function champsContexteOptions(B){
   var D = (typeof DIPLOME !== "undefined" && DIPLOME && Array.isArray(DIPLOME.profils)) ? DIPLOME : null;
   var opts = [];
   if(D) D.profils.forEach(function(p){ if(p.option && opts.indexOf(String(p.option).toUpperCase()) < 0) opts.push(String(p.option).toUpperCase()); });
-  else opts.push("PVOC");
   var sansOption = D ? D.profils.some(function(p){ return !p.option; }) : false;
   if(D && opts.length + (sansOption ? 1 : 0) < 2) opts = [];
   Object.keys(B || {}).forEach(function(k){
@@ -36,7 +35,7 @@ function champsContexteOptions(B){
 }
 function sansReflexivite(option){
   var D = (typeof DIPLOME !== "undefined" && DIPLOME && Array.isArray(DIPLOME.profils)) ? DIPLOME : null;
-  if(!D) return option === "2nde";
+  if(!D) return false;
   var ps = D.profils.filter(function(p){ return p.niveau === option || p.id === option; });
   return ps.length > 0 && ps.every(function(p){ return p.reflexivite === false; });
 }
@@ -209,7 +208,7 @@ function sansReflexivite(option){
         (sans.resultats || []).forEach(function(x){
           var m = x.m; if(!m.publiee) return;
           var o = m.option || "commun";
-          // Lot 2g : niveau et option lus dans le profil (data/diplome.js) ; repli sur l'ancien test
+          // Lot 2g : niveau et option lus dans le profil (data/diplome.js) ; lot 6d : plus d'ancien test
           var pNiv = (typeof profilDeClasse === "function") ? profilDeClasse(niv) : null;
           // Lot 5a (18/12/2026) : règle lue dans le diplôme. « commun » = toutes les options. Une mission
           // peut aussi viser un NIVEAU si sa valeur figure dans DIPLOME.options_missions (ex. « 2nde ») :
@@ -219,8 +218,7 @@ function sansReflexivite(option){
           if(pNiv && optsM){
             var niveauVise = optsM.indexOf(pNiv.niveau) >= 0;
             va = niveauVise ? (o === pNiv.niveau) : (o === "commun" || (pNiv.option ? o === pNiv.option : false));
-          } else va = pNiv ? ((pNiv.niveau === "2nde") ? (o === "2nde") : (o === "commun" || o === pNiv.option))
-                        : ((niv === "2nde") ? (o === "2nde") : (o === "commun" || niv.indexOf(o) >= 0));
+          } else va = pNiv ? (o === "commun" || (pNiv.option ? o === pNiv.option : false)) : false;
           if(va && !r.resultats.some(function(y){ return y.m === m; })) r.resultats.push(x);
         });
       }

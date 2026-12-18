@@ -40,24 +40,14 @@ async function renderCompetencesEnseignant(){
 
   const eleves = actifs.map(function(e){ return { e: e, ud: PROGRESSIONS_CLASSE[e.id] || {missions:{}} }; });
 
-  // G4A/G4B ne concernent que les élèves AGEC/PVOC respectivement (2nde n'a pas de bloc 4) ;
-  // les missions portent comp:'C4A.x'/'B4.x', pas 'G4A.x'/'G4B.x' — d'où le calcNiveauComp
-  // sur les deux clés (miroir de niveauG4PourEleve dans classe-serveur.js).
-  // Lot 2g (18/12/2026) : option lue dans le PROFIL de l'élève (profil.js), jamais dans le nom de sa classe.
+  // Lot 2g : option lue dans le PROFIL de l'élève (profil.js), jamais dans le nom de sa classe.
+  // Lot 4a : compétence « bloc entier » réservée à une option et calculée sur les missions du bloc (DIPLOME.blocs).
+  // Lot 6c/6d (18/12/2026) : plus d'anciens tests G4A/G4B.
   function eleveConcerne(e, c){
-    // Lot 4a : compétence « bloc entier » réservée à une option (règle de DIPLOME.blocs)
-    if(typeof competenceVisiblePourOption === 'function' && typeof optionDeLEleve === 'function') return competenceVisiblePourOption(c.code, optionDeLEleve(e));
-    if(c.code !== 'G4A' && c.code !== 'G4B') return true;
-    let opt;
-    if(typeof optionDeLEleve === 'function') opt = optionDeLEleve(e);
-    else { const cl = (e.classe_libelle || '').toUpperCase(); opt = cl.includes('AGEC') ? 'AGEC' : cl.includes('PVOC') ? 'PVOC' : null; }
-    return c.code === 'G4A' ? opt === 'AGEC' : opt === 'PVOC';
+    return (typeof competenceVisiblePourOption === 'function' && typeof optionDeLEleve === 'function') ? competenceVisiblePourOption(c.code, optionDeLEleve(e)) : true;
   }
   function niveauPourCompetence(c, ud){
-    if(typeof prefixeCalcul === 'function') return calcNiveauComp(prefixeCalcul(c.code), ud);   // lot 4a
-    if(c.code === 'G4A') return Math.max(calcNiveauComp('C4A', ud), calcNiveauComp('G4A', ud));
-    if(c.code === 'G4B') return Math.max(calcNiveauComp('B4', ud), calcNiveauComp('G4B', ud));
-    return calcNiveauComp(c.code, ud);
+    return calcNiveauComp((typeof prefixeCalcul === 'function') ? prefixeCalcul(c.code) : c.code, ud);
   }
 
   if(legend){
