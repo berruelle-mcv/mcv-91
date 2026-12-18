@@ -18,6 +18,22 @@
 // ================================================
 // Lot 5a (18/12/2026) : une mission dont l'« option » est un NIVEAU dont tous les profils ont
 // reflexivite: false (ex. « 2nde ») n'a pas de question de réflexivité. Repli : ancienne règle « 2nde ».
+// Lot 5c : une mission « commun » est partagée par plusieurs publics du diplôme : chaque option enseignée, plus
+// les profils sans option (ex. 2nde de la famille des métiers). Une variante de mise en situation par option n'a
+// de sens que s'il y a AU MOINS DEUX publics (sinon le « contexte » commun est déjà celui de l'unique public).
+// On affiche aussi toute option dont la mission a déjà une variante remplie.
+function champsContexteOptions(B){
+  var D = (typeof DIPLOME !== "undefined" && DIPLOME && Array.isArray(DIPLOME.profils)) ? DIPLOME : null;
+  var opts = [];
+  if(D) D.profils.forEach(function(p){ if(p.option && opts.indexOf(String(p.option).toUpperCase()) < 0) opts.push(String(p.option).toUpperCase()); });
+  else opts.push("PVOC");
+  var sansOption = D ? D.profils.some(function(p){ return !p.option; }) : false;
+  if(D && opts.length + (sansOption ? 1 : 0) < 2) opts = [];
+  Object.keys(B || {}).forEach(function(k){
+    if(/^contexte_[a-z0-9]+$/.test(k) && String(B[k] || "").trim() && opts.indexOf(k.slice(9).toUpperCase()) < 0) opts.push(k.slice(9).toUpperCase());
+  });
+  return opts;
+}
 function sansReflexivite(option){
   var D = (typeof DIPLOME !== "undefined" && DIPLOME && Array.isArray(DIPLOME.profils)) ? DIPLOME : null;
   if(!D) return option === "2nde";
@@ -472,7 +488,9 @@ function sansReflexivite(option){
       + champ("Titre", "titre", B.titre)
       + champ("Objectif", "objectif", B.objectif, { multi: true, rows: 2 })
       + champ("Mise en situation (contexte)", "contexte", B.contexte, { multi: true, rows: 4 })
-      + (B.option === "commun" ? champ("Mise en situation pour les classes PVOC (facultatif)", "contexte_pvoc", B.contexte_pvoc || "", { multi: true, rows: 3 }) : "")
+      + (B.option === "commun" ? champsContexteOptions(B).map(function(o){   // lot 5c : un champ par option enseignée
+          return champ("Mise en situation pour les classes " + o + " (facultatif)", "contexte_" + o.toLowerCase(), B["contexte_" + o.toLowerCase()] || "", { multi: true, rows: 3 });
+        }).join("") : "")
       + "</div>"
       + '<div class="mp-sec"><div class="mp-sec-t">Dossier documentaire</div>'
       + champ("Titre du document", "dossier.l", B.dossier.l)
