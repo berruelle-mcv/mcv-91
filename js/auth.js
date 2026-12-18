@@ -69,7 +69,7 @@ function profilDuDiplome(cls){
   for(let i = 0; i < DIPLOME.profils.length; i++){ if(DIPLOME.profils[i].id === cls) return DIPLOME.profils[i]; }
   return null;
 }
-// Anciens tests, recopiés tels quels (repli + auto-vérification)
+// Anciens intitulés, recopiés tels quels : repli UNIQUEMENT si js/habillage.js est absent
 function ancienPosteDuProfil(cls){
   cls = cls || '';
   if(cls === 'enseignant') return 'Enseignant — Accès direction';
@@ -78,16 +78,14 @@ function ancienPosteDuProfil(cls){
   if(cls.includes('PVOC')) return 'Commercial terrain — Prospection & Vente B2B';
   return 'Collaborateur LABORO';
 }
-// Intitulé de poste selon le profil. Le profil (niveau, option) vient de diplome.js ;
-// les TEXTES restent ici jusqu'au lot 3 (habillage → univers.js).
+// Intitulé de poste du profil. Lot 3a (18/12/2026) : le TEXTE est lu dans data/univers.js
+// (LABORO_CONFIG.postes[…].titre) par js/habillage.js — règle profil → option → niveau → defaut.
+// Même intitulé partout (barre latérale, en-tête, fiche de poste). Rien trouvé → texte neutre.
+// « Enseignant » est un rôle, pas un profil du diplôme : il reste ici.
 function posteDuProfil(cls){
   if(cls === 'enseignant') return 'Enseignant — Accès direction';
-  const p = profilDuDiplome(cls);
-  if(!p) return ancienPosteDuProfil(cls);
-  if(p.option === 'AGEC') return 'Conseiller de vente — Showroom & E-commerce';
-  if(p.option === 'PVOC') return 'Commercial terrain — Prospection & Vente B2B';
-  if(p.niveau === '2nde') return 'Découverte de la famille des métiers MCV';
-  return 'Collaborateur LABORO';
+  if(typeof intitulePoste === 'function') return intitulePoste(cls) || 'Collaborateur(trice)';
+  return ancienPosteDuProfil(cls);
 }
 // Libellé d'un profil pour le menu « ana » (📗 2nde, 📘 1ère AGEC, 📕 Term. PVOC…)
 function libelleProfil(p){
@@ -97,20 +95,15 @@ function libelleProfil(p){
   if(p.niveau === 'term') return '📕 Term.' + opt;
   return '👤 ' + p.id;
 }
-// Auto-vérification au chargement : intitulés nouveaux = anciens pour chaque profil
+// Vérification au chargement (console). Depuis le lot 3a, les intitulés de poste sont
+// vérifiés par js/habillage.js (préfixe [HABILLAGE]) : ils diffèrent volontairement des anciens.
 (function(){
   function verifier(){
     if(typeof DIPLOME === 'undefined' || !DIPLOME || !Array.isArray(DIPLOME.profils)){
       console.info('[AUTH] data/diplome.js absent : anciens intitulés et ancienne liste du menu « ana ».'); return;
     }
-    const classes = DIPLOME.profils.map(function(p){ return p.id; }).concat(['enseignant', '']);
-    const ecarts = [];
-    classes.forEach(function(c){
-      const n = posteDuProfil(c), a = ancienPosteDuProfil(c);
-      if(n !== a) ecarts.push('« ' + c + ' » : ' + n + ' (diplôme) ≠ ' + a + ' (ancien)');
-    });
-    if(ecarts.length) console.warn('[AUTH] ⚠️ ' + ecarts.length + ' intitulé(s) différent(s) :\n- ' + ecarts.join('\n- '));
-    else console.info('[AUTH] ✅ ' + classes.length + ' classes vérifiées : mêmes intitulés de poste ; menu « ana » : ' + DIPLOME.profils.length + ' profil(s) de diplome.js');
+    const source = (typeof intitulePoste === 'function') ? 'data/univers.js (voir [HABILLAGE])' : 'anciens textes (js/habillage.js absent)';
+    console.info('[AUTH] ✅ menu « ana » : ' + DIPLOME.profils.length + ' profil(s) de diplome.js ; intitulés de poste : ' + source);
   }
   function lancer(){ try { verifier(); } catch(e){ console.warn('[AUTH] auto-vérification interrompue :', e); } }
   if(document.readyState === 'complete') setTimeout(lancer, 0);
