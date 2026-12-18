@@ -95,9 +95,16 @@ function couleurOngletClasse(libelle, defaut){
   return c.indexOf('2nde') >= 0 ? '#2E7D5E' : c.indexOf('Term') >= 0 ? '#7B2D42' : defaut;
 }
 
-// Libellé de "posture" pro selon le score — miroir des paliers du tableau de bord élève (dashboard.js)
-// (2e paramètre : l'élève de /api/eleves — lot 2g)
+// Libellé de "posture" pro selon le score (2e paramètre : l'élève de /api/eleves — lot 2g).
+// Lot 3c (18/12/2026) : lu dans data/univers.js (LABORO_CONFIG.postures) par js/habillage.js,
+// avec le PROFIL de l'élève (champ « classe » envoyé par le serveur) — MÊME source que le
+// tableau de bord de l'élève. Anciennes listes ci-dessous : repli si habillage.js est absent
+// ou si on reçoit une chaîne au lieu d'un élève (lot 6).
 function posturePourScore(score, eleve){
+  if(typeof postureDuProfil === 'function' && eleve && typeof eleve === 'object'){
+    const pst = postureDuProfil(eleve.classe || null, score);
+    return pst ? pst.label : '—';
+  }
   const opt = optionPourVueClasse(eleve);
   const paliers = opt === 'PVOC' ? [
     {min:0,max:24,label:'Nouveau collaborateur'},{min:25,max:49,label:'Chargé de prospection'},

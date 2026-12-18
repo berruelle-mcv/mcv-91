@@ -1,6 +1,6 @@
 // ================================================
 //   LABORO — Moteur commun : habillage par profil (lot 3 du « modèle de diplôme »)
-//   18/12/2026 — lot 3a : intitulés de poste ; lot 3b : messages du tuteur.
+//   18/12/2026 — lot 3a : intitulés de poste ; lot 3b : messages du tuteur ; lot 3c : postures.
 //
 //   Le DIPLÔME (data/diplome.js) décrit la structure : profils, niveaux, options…
 //   L'HABILLAGE (data/univers.js) décrit les textes propres à un univers : intitulés
@@ -20,6 +20,7 @@
 //   intitulePoste(profilId)        → LABORO_CONFIG.postes[…].titre, ou null
 //   messageTuteur(situation, profilId) → LABORO_CONFIG.messages_tuteur[situation][…], ou null
 //   remplirTexte(texte, valeurs)   → remplace {cle} par valeurs.cle (clé inconnue : laissée telle quelle)
+//   postureDuProfil(profilId, score) → palier { min, max, label, emoji } de LABORO_CONFIG.postures, ou null
 //
 //   Jamais d'écran cassé : l'appelant affiche un texte neutre si rien n'est trouvé.
 //   Au chargement, le vérificateur signale les manques en console (préfixe [HABILLAGE]).
@@ -96,6 +97,25 @@
     });
   };
 
+  // ── Lot 3c : postures (LABORO_CONFIG.postures), une seule source élève + enseignant ──
+  window.postureDuProfil = function(profilId, score){
+    var liste = window.habillagePour(lireConfig().postures, profilId);
+    if(!Array.isArray(liste) || !liste.length) return null;
+    var s = score || 0;
+    for(var i = 0; i < liste.length; i++){ if(s >= liste[i].min && s <= liste[i].max) return liste[i]; }
+    return liste[0];
+  };
+  // Une liste de postures doit couvrir 0 à 100 sans trou ni chevauchement
+  function verifierListePostures(liste){
+    if(!Array.isArray(liste) || !liste.length) return 'liste vide';
+    var tri = liste.slice().sort(function(a, b){ return a.min - b.min; });
+    if(tri[0].min !== 0) return 'ne commence pas à 0';
+    for(var i = 1; i < tri.length; i++){ if(tri[i].min !== tri[i-1].max + 1) return 'trou ou chevauchement après ' + tri[i-1].max; }
+    if(tri[tri.length-1].max < 100) return 's\'arrête à ' + tri[tri.length-1].max;
+    for(var j = 0; j < tri.length; j++){ if(!tri[j].label) return 'palier ' + tri[j].min + '-' + tri[j].max + ' sans libellé'; }
+    return null;
+  }
+
   // ── Vérificateur (console uniquement) ──
   function verifier(){
     var D = lireDiplome();
@@ -123,7 +143,18 @@
       if(sansPeriodes.length) console.warn('[HABILLAGE] ⚠️ messages du tuteur : pas de « periodes » pour ' + sansPeriodes.join(', ') + ' → message neutre');
       console.info('[HABILLAGE] ' + (sansPeriodes.length ? '' : '✅ ') + 'messages du tuteur (situations trouvées par profil) :\n- ' + msgLignes.join('\n- '));
     }
-    window.HABILLAGE_VERIF = { postes: { trouves: lignes, manques: manques }, messages: { profils: msgLignes, sansPeriodes: sansPeriodes } };
+    // Lot 3c : postures
+    var pst = lireConfig().postures, pstLignes = [], pstProblemes = [];
+    D.profils.forEach(function(p){
+      var r = chercher(pst, p.id);
+      if(!r){ pstProblemes.push(p.id + ' : aucune liste'); return; }
+      var pb = verifierListePostures(r.valeur);
+      if(pb) pstProblemes.push(p.id + ' (clé « ' + r.cle + ' ») : ' + pb);
+      else pstLignes.push(p.id + ' → clé « ' + r.cle + ' » : ' + r.valeur.map(function(x){ return x.label; }).join(' / '));
+    });
+    if(pstProblemes.length) console.warn('[HABILLAGE] ⚠️ postures (data/univers.js, postures) :\n- ' + pstProblemes.join('\n- ') + '\n→ posture non affichée pour ces profils');
+    else console.info('[HABILLAGE] ✅ postures (' + pstLignes.length + '/' + D.profils.length + ' profil(s)) :\n- ' + pstLignes.join('\n- '));
+    window.HABILLAGE_VERIF = { postes: { trouves: lignes, manques: manques }, messages: { profils: msgLignes, sansPeriodes: sansPeriodes }, postures: { trouvees: pstLignes, problemes: pstProblemes } };
   }
   function lancer(){ try { verifier(); } catch(e){ console.warn('[HABILLAGE] vérification interrompue :', e); } }
   if(document.readyState === 'complete') setTimeout(lancer, 0);

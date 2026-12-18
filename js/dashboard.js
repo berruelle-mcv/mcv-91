@@ -121,12 +121,20 @@ function getPosteKey(){
   return null;
 }
 
+// Lot 3c (18/12/2026) : fiche de poste choisie par la règle commune de js/habillage.js
+// (profil exact → option → niveau → defaut) ; repli sur getPosteKey() si habillage.js est absent.
+function posteCourant(){
+  if (!CU) return null;
+  if (typeof habillagePour === 'function') return habillagePour(POSTES, CU.classe) || null;
+  const key = getPosteKey();
+  return (key && POSTES[key]) ? POSTES[key] : null;
+}
+
 function renderPosteCard(){
   const wrap = document.getElementById('poste-card-wrap');
   if (!wrap || !CU) return;
-  const key = getPosteKey();
-  if (!key || !POSTES[key]) { wrap.innerHTML = ''; return; }
-  const p = POSTES[key];
+  const p = posteCourant();
+  if (!p) { wrap.innerHTML = ''; return; }
   wrap.innerHTML = '<div class="poste-card" onclick="openOrg()">'
     + '<div class="poste-card-l">'
     + '<div class="poste-card-tag">Mon poste chez ' + getNomCourt() + '</div>'
@@ -141,9 +149,9 @@ function renderPosteCard(){
 }
 
 function openOrg(){
+  const p = posteCourant();
+  if (!p) return;
   const key = getPosteKey();
-  if (!key || !POSTES[key]) return;
-  const p = POSTES[key];
   document.getElementById('org-titre').textContent = 'Mon poste chez ' + getNomCourt();
   document.getElementById('org-sous').textContent = p.titre + ' · ' + p.dept;
   renderOrgTree(key);
@@ -163,7 +171,8 @@ function orgTab(idx, el){
 }
 
 function renderOrgTree(key){
-  const p = POSTES[key];
+  const p = posteCourant();
+  if (!p) return;
   const nom = (CU && CU.nom) || 'Vous';
 
   function node(initiales, nomP, role, cls, couleur, badge){
@@ -201,7 +210,8 @@ function renderOrgTree(key){
 }
 
 function renderFichePoste(key){
-  const p = POSTES[key];
+  const p = posteCourant();
+  if (!p) return;
   const html = ''
     + '<div class="fp-section">'
     + '<div class="fp-section-t">Responsable direct</div>'
@@ -300,6 +310,13 @@ function renderDashboard(){
   // Afficher le palier
   const palierEl=document.getElementById('wb-palier');
   if(palierEl){
+    const score=sc||0;
+    // Lot 3c (18/12/2026) : postures lues dans data/univers.js (LABORO_CONFIG.postures) par
+    // js/habillage.js — même source que la Vue classe de l'enseignant. Anciennes listes ci-dessous :
+    // repli UNIQUEMENT si habillage.js est absent (lot 6).
+    let palier = null;
+    if(typeof postureDuProfil === 'function') palier = postureDuProfil(CU.classe, score);
+    else {
     // Lot 2e (12/12/2026) : option du profil lue dans data/diplome.js ; sinon anciens tests.
     const pPalier = (typeof profilDuDiplome === 'function') ? profilDuDiplome(CU.classe) : null;
     const isAgec = pPalier ? pPalier.option === 'AGEC' : (CU.classe && CU.classe.toUpperCase().includes('AGEC'));
@@ -326,9 +343,9 @@ function renderDashboard(){
       {min:90, max:100, label:'Expert LABORO',         emoji:'⭐'}
     ];
     const paliers = isPvoc ? paliersPvoc : isAgec ? paliersAgec : paliersNeutres;
-    const score=sc||0;
-    const palier=paliers.find(function(p){ return score>=p.min&&score<=p.max; })||paliers[0];
-    if(CU.classe !== 'enseignant') palierEl.textContent=palier.emoji+' '+palier.label;
+    palier=paliers.find(function(p){ return score>=p.min&&score<=p.max; })||paliers[0];
+    }
+    if(CU.classe !== 'enseignant' && palier){ palierEl.textContent=(palier.emoji ? palier.emoji+' ' : '')+palier.label; palierEl.style.display=''; }
     else palierEl.style.display='none';
   }
   // Afficher le rang dans la classe
