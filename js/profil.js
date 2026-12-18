@@ -26,6 +26,16 @@
 //                            → couleur d'une classe affichée (onglets, cartes) : celle du profil
 //                              commun à ses élèves ; sinon (aucun ou plusieurs profils) → defaut
 //   Seul repli sur le nom de la classe : data/diplome.js absent (ancien comportement exact).
+//
+//   Lot 4a (18/12/2026) — compétences de la grille et missions (règle lue dans DIPLOME.blocs) :
+//   prefixeCalcul(code)              → préfixe des missions sur lesquelles se calcule une
+//                                      compétence de la grille. Une compétence dont le code est
+//                                      celui d'un BLOC entier (G4A, G4B) se calcule sur les missions
+//                                      de ce bloc (« filtre » du bloc : C4A, B4) ; les autres, sur
+//                                      leur propre code. (Avant : écrit en dur à 4 endroits.)
+//   blocDeLOption(option)            → bloc 4 de l'option (ex. AGEC → G4A, filtre C4A), ou null
+//   competenceVisiblePourOption(code, option) → false pour une compétence « bloc entier » réservée
+//                                      à une autre option (G4A pour un élève PVOC…) ; true sinon
 // ================================================
 (function(){
   function lireDiplome(){
@@ -110,6 +120,34 @@
     });
     var k = Object.keys(ids);
     return (k.length === 1 && window.couleurProfil(k[0])) || defaut;
+  };
+
+  // ── Lot 4a : compétences de la grille et missions (voir l'en-tête) ──
+  var ANCIEN_PREFIXE = { G4A: 'C4A', G4B: 'B4' };            // repli si diplome.js absent
+  var ANCIEN_OPTION_BLOC = { G4A: 'AGEC', G4B: 'PVOC' };
+  function blocParId(D, code){
+    var bs = (D && Array.isArray(D.blocs)) ? D.blocs : [];
+    for(var i = 0; i < bs.length; i++){ if(bs[i].id === code) return bs[i]; }
+    return null;
+  }
+  window.prefixeCalcul = function(code){
+    var D = lireDiplome();
+    if(!D) return ANCIEN_PREFIXE[code] || code;
+    var b = blocParId(D, code);
+    return (b && b.filtre) ? b.filtre : code;
+  };
+  window.blocDeLOption = function(option){
+    if(!option) return null;
+    var D = lireDiplome();
+    if(!D) return option === 'AGEC' ? { id: 'G4A', filtre: 'C4A', option: 'AGEC' } : option === 'PVOC' ? { id: 'G4B', filtre: 'B4', option: 'PVOC' } : null;
+    var bs = Array.isArray(D.blocs) ? D.blocs : [];
+    for(var i = 0; i < bs.length; i++){ if(bs[i].option === option) return bs[i]; }
+    return null;
+  };
+  window.competenceVisiblePourOption = function(code, option){
+    var D = lireDiplome();
+    var reservee = D ? ((blocParId(D, code) || {}).option || null) : (ANCIEN_OPTION_BLOC[code] || null);
+    return reservee ? option === reservee : true;
   };
 
   function autoVerification(){

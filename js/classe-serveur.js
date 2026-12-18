@@ -128,6 +128,11 @@ function posturePourScore(score, eleve){
 // (2e paramètre : l'élève de /api/eleves — lot 2g)
 function niveauG4PourEleve(ud, eleve){
   const opt = optionPourVueClasse(eleve);
+  // Lot 4a (18/12/2026) : bloc 4 de l'option et préfixe de ses missions lus dans DIPLOME.blocs
+  if(typeof blocDeLOption === 'function'){
+    const b = blocDeLOption(opt);
+    return (b && b.filtre) ? calcNiveauComp(b.filtre, ud) : null;
+  }
   if(opt === 'AGEC') return Math.max(calcNiveauComp('C4A', ud), calcNiveauComp('G4A', ud));
   if(opt === 'PVOC') return Math.max(calcNiveauComp('B4', ud), calcNiveauComp('G4B', ud));
   return null; // 2nde ou profil inconnu : pas de bloc 4

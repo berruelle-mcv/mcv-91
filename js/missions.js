@@ -526,8 +526,13 @@ function renderCompetences(){
   // Bloc 4 regroupé (G4A / G4B) : seulement celui de l'option de l'élève, calculé sur les
   // missions C4A.x / B4.x (même règle que la vue enseignant, teacher.js) — 15/10/2026.
   const clsComp = (CU && CU.classe) || '';
-  const codeCalcul = function(code){ return code === 'G4A' ? 'C4A' : code === 'G4B' ? 'B4' : code; };
+  // Lot 4a (18/12/2026) : règle « compétence bloc entier → missions du bloc » lue dans DIPLOME.blocs (profil.js)
+  const codeCalcul = function(code){
+    if(typeof prefixeCalcul === 'function') return prefixeCalcul(code);
+    return code === 'G4A' ? 'C4A' : code === 'G4B' ? 'B4' : code;
+  };
   const compsVisibles = COMP.filter(function(c){
+    if(typeof competenceVisiblePourOption === 'function' && typeof profilOption === 'function') return competenceVisiblePourOption(c.code, profilOption(clsComp));
     // Lot 2b (12/12/2026) : option lue via js/profil.js, repli sur l'ancien test
     if(c.code === 'G4A') return (typeof profilOption === 'function') ? profilOption(clsComp) === 'AGEC' : clsComp.includes('AGEC');
     if(c.code === 'G4B') return (typeof profilOption === 'function') ? profilOption(clsComp) === 'PVOC' : clsComp.includes('PVOC');

@@ -45,6 +45,8 @@ async function renderCompetencesEnseignant(){
   // sur les deux clés (miroir de niveauG4PourEleve dans classe-serveur.js).
   // Lot 2g (18/12/2026) : option lue dans le PROFIL de l'élève (profil.js), jamais dans le nom de sa classe.
   function eleveConcerne(e, c){
+    // Lot 4a : compétence « bloc entier » réservée à une option (règle de DIPLOME.blocs)
+    if(typeof competenceVisiblePourOption === 'function' && typeof optionDeLEleve === 'function') return competenceVisiblePourOption(c.code, optionDeLEleve(e));
     if(c.code !== 'G4A' && c.code !== 'G4B') return true;
     let opt;
     if(typeof optionDeLEleve === 'function') opt = optionDeLEleve(e);
@@ -52,6 +54,7 @@ async function renderCompetencesEnseignant(){
     return c.code === 'G4A' ? opt === 'AGEC' : opt === 'PVOC';
   }
   function niveauPourCompetence(c, ud){
+    if(typeof prefixeCalcul === 'function') return calcNiveauComp(prefixeCalcul(c.code), ud);   // lot 4a
     if(c.code === 'G4A') return Math.max(calcNiveauComp('C4A', ud), calcNiveauComp('G4A', ud));
     if(c.code === 'G4B') return Math.max(calcNiveauComp('B4', ud), calcNiveauComp('G4B', ud));
     return calcNiveauComp(c.code, ud);

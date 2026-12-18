@@ -100,7 +100,8 @@ function afficherPortfolioDoc(ud, nom, classe){
   // (décalage de nomenclature entre la grille compétences et les missions).
   function niveauDe(code){
     let codeRecherche = code;
-    if(code === 'G4A') codeRecherche = 'C4A';
+    if(typeof prefixeCalcul === 'function') codeRecherche = prefixeCalcul(code);   // lot 4a : règle de DIPLOME.blocs
+    else if(code === 'G4A') codeRecherche = 'C4A';
     else if(code === 'G4B') codeRecherche = 'B4';
     if(typeof calcNiveauComp==='function') return calcNiveauComp(codeRecherche, ud);
     return ud.competences[code] || 0;
