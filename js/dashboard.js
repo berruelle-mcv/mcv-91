@@ -394,7 +394,7 @@ function renderDashboard(){
   }
   // Progression
   const lc=['var(--gb)','var(--th-doux)','var(--bl)','var(--vt)','#27500A'];
-  const niveauLabels2=['—','Découverte','En cours','Acquis','Maîtrisé'];
+  const niveauLabels2=(typeof libellesDegres==='function')?['—'].concat(libellesDegres().slice(1)):['—','Novice','Débrouillé','Averti','Expert']; // degrés officiels (19/12/2026)
   const niveauCols2=['var(--gb)','var(--th-vif)','var(--th-second)','var(--th-accent)','var(--th-nuit)'];
   document.getElementById('dash-prog').innerHTML=COMP.slice(0,6).map(function(c){
     const lv=calcNiveauComp(c.code,ud);

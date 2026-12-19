@@ -72,11 +72,11 @@ async function renderCompetencesEnseignant(){
     const pctAcquis = total > 0 ? Math.round(acquis/total*100) : 0;
 
     const niveaux = [
-      {label:'Non démarré', col:'#A0AEC0'},
-      {label:'Découverte',  col:'var(--th-vif)'},
-      {label:'En progression', col:'var(--th-second)'},
-      {label:'Acquis',     col:'var(--th-principal)'},
-      {label:'Maîtrisé',  col:'var(--th-nuit)'}
+      {label:libellesDegres()[0], col:'#A0AEC0'},
+      {label:libellesDegres()[1], col:'var(--th-vif)'},
+      {label:libellesDegres()[2], col:'var(--th-second)'},
+      {label:libellesDegres()[3], col:'var(--th-principal)'},
+      {label:libellesDegres()[4], col:'var(--th-nuit)'}
     ];
 
     const barSegments = total > 0 ? niveaux.map(function(n,i){
@@ -89,7 +89,7 @@ async function renderCompetencesEnseignant(){
     return '<div class="cc" style="border-left:4px solid '+statusColor+'">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
       + compBadge(c.code)
-      + '<span style="font-size:11px;font-weight:800;color:'+statusColor+'">'+(total>0?pctAcquis+'% acquis':'—')+'</span>'
+      + '<span style="font-size:11px;font-weight:800;color:'+statusColor+'">'+(total>0?pctAcquis+'% '+libellesDegres()[3]+' ou '+libellesDegres()[4]:'—')+'</span>'
       + '</div>'
       + '<div style="font-size:13px;font-weight:800;color:var(--th-fonce);margin-bottom:10px">'+c.label+'</div>'
       + (total > 0
@@ -104,7 +104,7 @@ async function renderCompetencesEnseignant(){
         : '<div style="height:10px;background:#E2E8F0;border-radius:8px;margin-bottom:8px"></div>'
           + '<div style="font-size:11px;color:#9CA3AF;margin-bottom:8px">Aucun élève connecté</div>')
       + '<div style="font-size:10px;color:#9CA3AF;border-top:1px solid #F3F4F6;padding-top:6px">'
-      + (total > 0 ? acquis+'/'+total+' élèves ont acquis · '+enCours+' en cours' : 'En attente de données')
+      + (total > 0 ? acquis+'/'+total+' élèves '+libellesDegres()[3]+' ou '+libellesDegres()[4]+' · '+enCours+' '+libellesDegres()[1]+' ou '+libellesDegres()[2] : 'En attente de données')
       + '</div>'
       + '</div>';
   }).join('');
@@ -845,7 +845,7 @@ function renderIndicateursPedago(){
         const compAcquis = COMP.filter(function(c){ return calcNiveauComp(c.code,ud)>=3; }).length;
         const pct = Math.round(compAcquis/COMP.length*100);
         const nextMilestone = pct<25?25:pct<50?50:pct<75?75:100;
-        return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px"><span class="u-subtitle">'+compAcquis+'/'+COMP.length+' compétences acquises ('+pct+'%)</span><span class="u-muted">Prochain palier : '+nextMilestone+'%</span></div><div style="position:relative;background:#E2E8F0;border-radius:10px;height:14px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--th-principal),var(--th-nuit));border-radius:10px;transition:width .6s"></div>'
+        return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px"><span class="u-subtitle">'+compAcquis+'/'+COMP.length+' compétences '+libellesDegres()[3]+' ou '+libellesDegres()[4]+' ('+pct+'%)</span><span class="u-muted">Prochain palier : '+nextMilestone+'%</span></div><div style="position:relative;background:#E2E8F0;border-radius:10px;height:14px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--th-principal),var(--th-nuit));border-radius:10px;transition:width .6s"></div>'
           +[25,50,75].map(function(mark){ return '<div style="position:absolute;top:0;left:'+mark+'%;width:2px;height:100%;background:#fff;opacity:.6"></div>'; }).join('')
           +'</div><div style="display:flex;justify-content:space-between;font-size:9px;color:#9CA3AF;margin-top:3px"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div>';
       })()

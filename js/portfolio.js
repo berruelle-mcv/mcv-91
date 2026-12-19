@@ -86,7 +86,7 @@ function afficherPortfolioDoc(ud, nom, classe){
   const score = (typeof calcScore==='function') ? calcScore(ud) : 0;
 
   // Labels de niveau (0 à 4)
-  const niveauLabels = ['Non démarré','Découverte','En progression','Acquis','Maîtrisé'];
+  const niveauLabels = (typeof libellesDegres === 'function') ? libellesDegres() : ['Non évalué','Novice','Débrouillé','Averti','Expert']; // degrés officiels (19/12/2026)
   const niveauCols   = ['#9CA3AF','var(--th-vif)','var(--th-second)','var(--th-principal)','var(--th-nuit)'];
 
   // Positionnement global LABORO selon le score

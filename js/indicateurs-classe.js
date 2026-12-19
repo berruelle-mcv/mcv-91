@@ -152,7 +152,7 @@
       + '</div>';
 
     // 2. Niveau par bloc
-    const labelsNiveaux = ['Non démarré','Découverte','En progression','Acquis','Maîtrisé'];
+    const labelsNiveaux = (typeof libellesDegres === 'function') ? libellesDegres() : ['Non évalué','Novice','Débrouillé','Averti','Expert']; // degrés officiels (19/12/2026)
     const colsNiveaux = ['#A0AEC0','var(--th-vif)','var(--th-second)','var(--th-principal)','var(--th-nuit)'];
     const barre = function(label, cle){
       const conc = d.st.filter(function(s){ return s[cle] !== null && s[cle] !== undefined; });

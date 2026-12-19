@@ -485,37 +485,44 @@ function moTab(i,el){
 // ═══ COMPÉTENCES ═══
 
 // ═══ CALCUL AUTOMATIQUE NIVEAU COMPÉTENCE ═══
+// ═══ Degrés de maîtrise (décision de Pascal, 19/12/2026) ═══
+// Échelle officielle des grilles d'évaluation nationales : 1 Novice, 2 Débrouillé, 3 Averti, 4 Expert
+// (0 = Non évalué). Lue dans DIPLOME.degres_maitrise si présent.
+function libellesDegres(){
+  const D = (typeof DIPLOME !== 'undefined' && DIPLOME && DIPLOME.degres_maitrise && Array.isArray(DIPLOME.degres_maitrise.degres)) ? DIPLOME.degres_maitrise.degres : null;
+  const l = (D && D.length === 4) ? D.map(function(x){ return x.label; }) : ['Novice', 'Débrouillé', 'Averti', 'Expert'];
+  return ['Non évalué'].concat(l);
+}
+const PALIER_EXPERT = 3; // palier minimal d'une mission pour le degré Expert
+// Degré d'un élève sur une compétence (ou un bloc : code du bloc = préfixe).
+//   0 Non évalué : aucune mission corrigée
+//   1 Novice     : missions corrigées, aucune validée (sous le seuil de validation de la classe)
+//   2 Débrouillé : au moins 1 mission validée
+//   3 Averti     : au moins 2 missions validées, dont une de palier ≥ 2, moyenne des validées ≥ 12
+//   4 Expert     : Averti + une mission validée ≥ 15 au palier 3 ou au-dessus — MÊME règle pour tous
+//                  les niveaux et toutes les plateformes (décision de Pascal, 19/12/2026) : une 2nde sans
+//                  mission « défi » de palier 3 plafonne à Averti ; l'ajout de telles missions ouvre Expert.
+// « validée » = statut done (seuil de la classe, 11 par défaut, ou validation de l'enseignant).
+// Avant le 19/12/2026 : Découverte / En progression / Acquis / Maîtrisé, comptés surtout sur les paliers.
 function calcNiveauComp(compCode, ud){
   const missions = MISSIONS.filter(function(m){
     return m.comp === compCode || m.comp.startsWith(compCode+'.');
   });
-  if(!missions.length) return 0;
-  
-  const done = missions.filter(function(m){
-    return ud.missions[m.id] && ud.missions[m.id].status === 'done';
+  if(!missions.length || !ud || !ud.missions) return 0;
+  const etat = function(m){ return ud.missions[m.id]; };
+  const validees = missions.filter(function(m){ return etat(m) && etat(m).status === 'done'; });
+  const corrigees = missions.filter(function(m){
+    const e = etat(m);
+    return e && (e.status === 'done' || (e.status === 'att' && e.score != null));
   });
-  
-  if(!done.length) return 0;
-  
-  const scores = done.map(function(m){ return ud.missions[m.id].score || 0; });
-  const avg = scores.reduce(function(a,b){return a+b;},0) / scores.length;
-  const hasP1 = done.some(function(m){ return m.palier===1; });
-  const hasP2 = done.some(function(m){ return m.palier===2; });
-  const hasP3 = done.some(function(m){ return m.palier===3; });
-  const hasP4 = done.some(function(m){ return m.palier===4; });
-  const totalDone = done.length;
-  const totalMissions = missions.length;
-  
-  // Maîtrisé : P3 ou P4 validé + moyenne ≥ 15 (très bonne maîtrise — barème du 26/09/2026)
-  if((hasP3 || hasP4) && avg >= 15) return 4;
-  // Acquis : P2 + P3 validés OU >= 75% des missions faites avec bonne moyenne
-  if(hasP2 && hasP3) return 3;
-  if(totalDone >= Math.ceil(totalMissions * 0.75) && avg >= 12) return 3; // moyenne satisfaisante
-  // En progression : P2 validé OU >= 2 missions faites
-  if(hasP2 || totalDone >= 2) return 2;
-  // Découverte : au moins P1 validé
-  if(hasP1 || totalDone >= 1) return 1;
-  return 0;
+  if(!corrigees.length) return 0;
+  if(!validees.length) return 1;
+  const notes = validees.map(function(m){ return etat(m).score || 0; });
+  const moy = notes.reduce(function(a, b){ return a + b; }, 0) / notes.length;
+  const averti = validees.length >= 2 && validees.some(function(m){ return m.palier >= 2; }) && moy >= 12;
+  if(!averti) return 2;
+  const expert = validees.some(function(m){ return m.palier >= PALIER_EXPERT && (etat(m).score || 0) >= 15; });
+  return expert ? 4 : 3;
 }
 
 function renderCompetences(){
@@ -525,11 +532,11 @@ function renderCompetences(){
   const ud = gUD();
 
   const niveaux = [
-    {label:'Non démarré',    col:'#A0AEC0', bg:'#F7FAFC', icon:'○'},
-    {label:'Découverte',     col:'var(--th-vif)', bg:'#EBF8FF', icon:'◔'},
-    {label:'En progression', col:'var(--th-second)', bg:'var(--th-fond)', icon:'◑'},
-    {label:'Acquis',         col:'var(--th-principal)', bg:'#F0FFF4', icon:'◕'},
-    {label:'Maîtrisé',      col:'var(--th-principal)', bg:'var(--th-fond)', icon:'●'}
+    {label:libellesDegres()[0], col:'#A0AEC0', bg:'#F7FAFC', icon:'○'},
+    {label:libellesDegres()[1], col:'var(--th-vif)', bg:'#EBF8FF', icon:'◔'},
+    {label:libellesDegres()[2], col:'var(--th-second)', bg:'var(--th-fond)', icon:'◑'},
+    {label:libellesDegres()[3], col:'var(--th-principal)', bg:'#F0FFF4', icon:'◕'},
+    {label:libellesDegres()[4], col:'var(--th-principal)', bg:'var(--th-fond)', icon:'●'}
   ];
 
   // Bloc 4 regroupé (G4A / G4B) : seulement celui de l'option de l'élève, calculé sur les
@@ -574,9 +581,9 @@ function renderCompetences(){
     
     const statsDiv = document.createElement('div');
     statsDiv.style.cssText = 'font-size:11px;color:#6B7280;padding-top:8px;border-top:1px solid #F3F4F6;display:flex;gap:16px';
-    statsDiv.innerHTML = '<span>✅ <strong>'+acquises+'</strong> acquise(s)</span>'
-      + '<span>🔷 <strong>'+enCours+'</strong> en cours</span>'
-      + '<span>○ <strong>'+niveauCounts[0]+'</strong> non démarrée(s)</span>'
+    statsDiv.innerHTML = '<span>✅ <strong>'+acquises+'</strong> '+libellesDegres()[3]+' ou '+libellesDegres()[4]+'</span>'
+      + '<span>🔷 <strong>'+enCours+'</strong> '+libellesDegres()[1]+' ou '+libellesDegres()[2]+'</span>'
+      + '<span>○ <strong>'+niveauCounts[0]+'</strong> '+libellesDegres()[0].toLowerCase()+'(s)</span>'
       + '<span style="color:var(--th-second);font-style:italic">Progression calculée automatiquement</span>';
     
     legend.innerHTML = '';
