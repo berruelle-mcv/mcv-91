@@ -849,7 +849,10 @@
   }
   function blocsPour(m){
     var d = DONNEES(), cle = cleRessource(m);
-    return d[cle + "-" + m.palier] || d[cle] || null;
+    var r = d[cle + "-" + m.palier] || d[cle] || null;
+    // 20/12/2026 : repli sur la compétence de référence du contenu (m.comp_ref), comme la fiche
+    if(!r && m.comp_ref && m.comp_ref !== m.comp){ var c2 = cleRessource({ comp: m.comp_ref }); r = d[c2 + "-" + m.palier] || d[c2] || null; }
+    return r;
   }
 
   // Découpe « Terme = définition », « Terme : … », « Terme — … » pour en faire une carte

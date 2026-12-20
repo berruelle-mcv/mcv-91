@@ -70,7 +70,9 @@ function ficheMissionHtml(f){
 // (07/12/2026 : M115/M116, dont le sujet n'est pas celui de la fiche C1.1).
 function getResMission(m){
   if(!m) return null;
-  const base = getRes(m.comp, m.palier);
+  // 20/12/2026 : si la compétence de la mission n'a pas de fiche dans cet univers (ex. LABORO 2nde,
+  // codes de la 2nde FMRC), on prend la fiche de la compétence de RÉFÉRENCE du contenu (m.comp_ref).
+  const base = getRes(m.comp, m.palier) || (m.comp_ref && m.comp_ref !== m.comp ? getRes(m.comp_ref, m.palier) : null);
   const f = m.fiche;
   if(!f || !String(f.titre || '').trim()) return base;
   let c = ficheMissionHtml(f);
@@ -219,7 +221,7 @@ function openMission(id){
   // Situation imprévue si moy >= 15
   const moy=Object.values(ud.missions).filter(x=>x.comp===m.comp&&x.score!=null).map(x=>x.score);
   const moyComp=moy.length>=2?moy.reduce((a,b)=>a+b,0)/moy.length:0;
-  const imprev=IMPREVU[getResKey(m.comp)]||IMPREVU[m.comp];
+  const imprev=IMPREVU[getResKey(m.comp)]||IMPREVU[m.comp]||(m.comp_ref?IMPREVU[getResKey(m.comp_ref)]||IMPREVU[m.comp_ref]:null);
   if(moyComp>=15&&imprev){
     const siqid=`q_${id}_imprevu`;const siSaved=savedReps[siqid]||'';
     html+=`<div class="imprevu"><div class="imprevu-l"><div class="imprevu-dot"></div>Situation imprévue — niveau Professionnel compétent/Professionnel performant requis</div><div class="imprevu-txt"><strong>${imprev.titre} :</strong> ${imprev.txt}</div><div class="qi"><span class="qn">⚡</span>${imprev.q}<textarea class="zone-rep${siSaved?' saved':''}" id="${siqid}" placeholder="Gère cette situation imprévue…" oninput="autoSaveRep('${id}',this.id,this)">${siSaved}</textarea></div></div>`;
