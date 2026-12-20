@@ -30,6 +30,15 @@ const SAYNETES_MISSIONS = {};
 
 Object.assign(SAYNETES_MISSIONS, {
 
+"M117": { titre: "« Je voudrais des chaussures de randonnée »", decor: "showroom", a: P_ROMAIN, b: sayClient("Mme Bertin", "Cliente, 35 ans", "f"),
+  lignes: [
+    "n|Showroom LABORO d'Évry, rayon randonnée. Une cliente s'approche de Romain.",
+    "b|Bonjour ! Je voudrais des chaussures de randonnée.",
+    "a|Bien sûr, madame. Mon collègue stagiaire va s'occuper de vous.",
+    "a|(à toi, plus bas) Ne lui montre rien tout de suite. Découvre d'abord ses besoins et remplis la fiche découverte pour Thomas.",
+    "fin|À toi : découvre les besoins de Mme Bertin avant de lui montrer un produit."
+  ] },
+
 "M001": { titre: "Un premier client au showroom", decor: "showroom", a: P_ROMAIN, b: sayClient("M. Vidal", "Client, 42 ans", "h"),
   lignes: [
     "n|Showroom LABORO d'Évry. Un homme entre et regarde autour de lui, un peu perdu.",

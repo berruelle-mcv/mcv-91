@@ -333,6 +333,16 @@ const EXERCICES_MISSIONS = {
 // Situation voisine de la mission : jamais la réponse aux questions.
 Object.assign(EXERCICES_MISSIONS, {
 
+"M117": { type: "tri", titre: "Ce que le client demande, ce qu'il ne dit pas", consigne: "Au rayon cyclisme, M. Haddad parle de son projet. Chaque phrase : est-ce une demande qu'il exprime, ou un indice d'un besoin qu'il ne dit pas ?",
+  categories: ["Besoin exprimé", "Indice d'un besoin non exprimé"],
+  items: [
+    ["« Je voudrais un vélo pour aller au travail. »", 0, "Il le demande clairement : c'est le besoin exprimé."],
+    ["« Je pars à 7 h, et l'hiver il fait encore nuit. »", 1, "Il ne demande rien, mais il devra être vu : un éclairage."],
+    ["« Je cherche un vélo pas trop lourd. »", 0, "Il précise lui-même ce qu'il veut : c'est exprimé."],
+    ["« Je le laisse toute la journée devant mon bureau. »", 1, "Il ne parle pas de vol, mais il aura besoin d'un antivol."],
+    ["« Il pleut souvent sur mon trajet. »", 1, "Une contrainte cachée : il lui faudra de quoi rester au sec."]
+  ] },
+
 "M001": { type: "tri", titre: "Une question qui fait parler le client", consigne: "Au rayon vélo, quelles questions font vraiment parler le client ?",
   categories: ["Le client développe", "Le client répond par oui ou non"],
   items: [
