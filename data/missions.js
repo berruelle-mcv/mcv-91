@@ -14,7 +14,9 @@
 //   Les clients/contacts correspondent au fichier clients LABORO (data/produits.js -> CLIENTS).
 // ================================================
 
-const MISSIONS_2NDE=['ACC-P3','ACC5','ACC6','ACC7','ACC8','M001','M002','M115','M116','M003','M005','M007','M010','M011','M012','M013','SA1','ACC1','ACC2','ACC3','ACC4','M058','M059','ACC-P2','M004','M006','M008','M050','M051','M052','M053','M054','SA2'];
+// 20/12/2026 (décision de Pascal) : 9 missions de niveau 1ère retirées de la liste de 2nde (elles restent
+// en 1ère AGEC et dans la banque enseignant) : M004, M006, M008, M050, M051, M052, M053, M054, SA2.
+const MISSIONS_2NDE=['ACC-P3','ACC5','ACC6','ACC7','ACC8','M001','M002','M115','M116','M003','M005','M007','M010','M011','M012','M013','SA1','ACC1','ACC2','ACC3','ACC4','M058','M059','ACC-P2'];
 const MISSIONS_AGEC_1=['M055','M056','M001','M002','M114','M003','M004','M005','M006','M007','M008','M009','M010','M016','SA1','SA2','M050','M051','M052','M053','M054','M057','M064','M065','M066','M067','M068','M069','M080','M081','M082','M083','M075','M076','M103','M104','M105','M106','M107','M108'];
 // M015 retirée du pool le 20/09/2026 (doublon quasi mot pour mot de M009 : même
 // compétence C4A.2, même palier 2, même objectif, même opération "Printemps du
