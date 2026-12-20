@@ -30,6 +30,15 @@ const SAYNETES_MISSIONS = {};
 
 Object.assign(SAYNETES_MISSIONS, {
 
+"M119": { titre: "Trois rendez-vous dans la journée", decor: "showroom", a: P_THOMAS, b: P_TOI,
+  lignes: [
+    "n|Showroom LABORO d'Évry, 9 h. Thomas consulte son agenda.",
+    "a|Aujourd'hui j'ai trois rendez-vous : le club d'athlétisme d'Évry à 10 h, la famille Dumont à 14 h, et Chloé Vasseur à 17 h.",
+    "a|Trois clients, trois profils très différents. Je ne veux pas les recevoir tous de la même façon.",
+    "a|Ouvre le fichier clients et prépare-moi une fiche profil pour chacun.",
+    "fin|À toi : identifie chaque client et ce qui compte pour lui."
+  ] },
+
 "M118": { titre: "Le showroom ferme plus tôt samedi", decor: "bureau", a: P_ROMAIN, b: P_TOI,
   lignes: [
     "n|Bureau du showroom, en début de semaine.",

@@ -333,6 +333,16 @@ const EXERCICES_MISSIONS = {
 // Situation voisine de la mission : jamais la réponse aux questions.
 Object.assign(EXERCICES_MISSIONS, {
 
+"M119": { type: "tri", titre: "Quelle place dans la relation ?", consigne: "Voici des clients d'un magasin de vélos. Où en est chacun dans sa relation avec le magasin ?",
+  categories: ["Prospect", "Nouveau client", "Client régulier", "Client fidèle", "Client dormant"],
+  items: [
+    ["Un club cycliste a demandé un devis mais n'a encore rien acheté.", 0, "Pas encore d'achat : c'est un prospect."],
+    ["Une étudiante vient d'acheter son premier casque, la semaine dernière.", 1, "Un premier achat récent : nouvelle cliente."],
+    ["Un coursier passe trois ou quatre fois par an pour l'entretien de son vélo.", 2, "Il revient plusieurs fois par an : client régulier."],
+    ["M. Lenoir achète ici depuis 5 ans et envoie ses amis au magasin.", 3, "Il revient souvent et recommande : client fidèle."],
+    ["Une cliente n'est pas revenue depuis 10 mois.", 4, "Plus d'achat depuis 6 à 18 mois : cliente dormante."]
+  ] },
+
 "M118": { type: "tri", titre: "Qui prévenir, et comment ?", consigne: "Le paiement sans contact du showroom est en panne toute la journée. Par quel canal diffuser chaque information ?",
   categories: ["Message interne à l'équipe", "Affichage ou site pour tous les clients", "Contact personnel (SMS, appel)"],
   items: [
