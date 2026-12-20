@@ -38,7 +38,7 @@
 //
 //   Enrichissements automatiques (toutes les ressources, toutes les missions) :
 //     - bouton « Écouter » sur chaque partie de la fiche ressource
-//     - « Les notions à connaître » repliables terme par terme
+//     - « Les notions à connaître » terme par terme (ouvertes d'office depuis le 20/12/2026)
 //     - « À retenir » transformé en cartes à retourner (fiches à rubriques)
 //     - « En résumé… je vérifie » transformé en liste à cocher (fiches simples)
 //     - « À éviter » / « À privilégier » et « Erreur fréquente » mis en valeur
@@ -869,6 +869,8 @@
       var terme = fort.textContent.trim();
       var reste = li.innerHTML.slice(li.innerHTML.indexOf("</strong>") + 9).replace(/^\s*[—:–-]\s*/, "");
       var d = el("details", "ma-notion", "<summary>" + esc(terme) + "</summary><div>" + reste + "</div>");
+      // 20/12/2026 (Pascal) : les élèves ne pensaient pas à cliquer pour dérouler → définitions ouvertes d'office
+      d.open = true;
       li.innerHTML = ""; li.appendChild(d); li.classList.add("ma-li-notion");
     });
   }
