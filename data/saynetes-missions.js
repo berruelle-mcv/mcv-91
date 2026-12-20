@@ -30,6 +30,15 @@ const SAYNETES_MISSIONS = {};
 
 Object.assign(SAYNETES_MISSIONS, {
 
+"M118": { titre: "Le showroom ferme plus tôt samedi", decor: "bureau", a: P_ROMAIN, b: P_TOI,
+  lignes: [
+    "n|Bureau du showroom, en début de semaine.",
+    "a|Samedi, on fait l'inventaire annuel. Le showroom fermera exceptionnellement à 14 h.",
+    "a|Il faut que tout le monde soit prévenu : l'équipe, les clients… et Mme Okafor, qui devait venir chercher sa commande samedi à 15 h.",
+    "a|Je te confie la diffusion de l'information. Tout est dans le dossier.",
+    "fin|À toi : choisis qui prévenir, par quel moyen, et rédige les messages."
+  ] },
+
 "M117": { titre: "« Je voudrais des chaussures de randonnée »", decor: "showroom", a: P_ROMAIN, b: sayClient("Mme Bertin", "Cliente, 35 ans", "f"),
   lignes: [
     "n|Showroom LABORO d'Évry, rayon randonnée. Une cliente s'approche de Romain.",

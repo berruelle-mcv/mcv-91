@@ -333,6 +333,16 @@ const EXERCICES_MISSIONS = {
 // Situation voisine de la mission : jamais la réponse aux questions.
 Object.assign(EXERCICES_MISSIONS, {
 
+"M118": { type: "tri", titre: "Qui prévenir, et comment ?", consigne: "Le paiement sans contact du showroom est en panne toute la journée. Par quel canal diffuser chaque information ?",
+  categories: ["Message interne à l'équipe", "Affichage ou site pour tous les clients", "Contact personnel (SMS, appel)"],
+  items: [
+    ["Les conseillers doivent proposer la carte avec code ou les espèces.", 0, "C'est une consigne pour l'équipe : messagerie interne."],
+    ["Les clients doivent le savoir avant d'arriver en caisse.", 1, "Tout le monde est concerné : une affichette bien visible."],
+    ["M. Faye vient régler un acompte cet après-midi.", 2, "Un client précis qu'on veut être sûr de prévenir : un SMS ou un appel."],
+    ["Marco arrive à 14 h et n'est pas encore au courant.", 0, "Un collègue : la messagerie interne, qu'il lira en arrivant."],
+    ["Les clients qui préparent leur visite sur internet.", 1, "Un message sur la page d'accueil du site les touche tous."]
+  ] },
+
 "M117": { type: "tri", titre: "Ce que le client demande, ce qu'il ne dit pas", consigne: "Au rayon cyclisme, M. Haddad parle de son projet. Chaque phrase : est-ce une demande qu'il exprime, ou un indice d'un besoin qu'il ne dit pas ?",
   categories: ["Besoin exprimé", "Indice d'un besoin non exprimé"],
   items: [
