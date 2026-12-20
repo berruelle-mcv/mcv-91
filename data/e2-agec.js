@@ -159,7 +159,7 @@ Vous êtes employé(e) en tant que conseiller(ère) de vente au sein de LABORO d
               ressources: ['R-A7','R-A8'],
               points: 2,
               corrige: {
-                analyse: 'Les chaussures Trail X-Grip (91,64€ TTC) sont positionnées dans la fourchette haute de la concurrence (Sportélia 79,99€ / Sport 2000 89,99€ / Go Sport 94,99€). Le sac hydratation (35,81€) est légèrement au-dessus du prix moyen constaté (32€-38€). LABORO maintient un positionnement légèrement premium cohérent avec son image spécialiste.'
+                analyse: 'Les chaussures Trail X-Grip (91,64€ TTC) sont positionnées dans la fourchette haute de la concurrence (Sportélia 79,99€ / Sport Plus 89,99€ / Sport Avenue 94,99€). Le sac hydratation (35,81€) est légèrement au-dessus du prix moyen constaté (32€-38€). LABORO maintient un positionnement légèrement premium cohérent avec son image spécialiste.'
               }
             },
             {
@@ -454,8 +454,8 @@ Vous êtes employé(e) en tant que conseiller(ère) de vente au sein de LABORO d
         headers: ['Concurrent','PV TTC Chaussures Trail','PV TTC Sac Hydratation 10L'],
         rows: [
           ['Sportélia','79,99 €','32,99 €'],
-          ['Sport 2000','89,99 €','37,50 €'],
-          ['Go Sport','94,99 €','38,99 €'],
+          ['Sport Plus','89,99 €','37,50 €'],
+          ['Sport Avenue','94,99 €','38,99 €'],
         ]
       }
     },

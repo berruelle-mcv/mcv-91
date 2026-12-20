@@ -28,7 +28,7 @@ Vous êtes commercial(e) au sein de LABORO depuis quelques mois. Nina Chevalier,
               points: 2,
               corrige: {
                 methode: 'Opportunité = facteur externe favorable à LABORO\nMenace = facteur externe défavorable à LABORO',
-                reponse: `OPPORTUNITÉ : La tendance éco-responsable dans le sport est en pleine expansion (R-A2). Les acheteurs B2B (CSE, clubs) sont de plus en plus sensibles aux critères RSE dans leurs appels d'offres — LABORO peut se différencier sur ce critère face à Sportélia Pro.\n\nMENACE : Le marché est dominé par des acteurs très structurés (Sportélia Pro, Intersport Pro) avec des réseaux nationaux et des prix compétitifs. LABORO, entreprise locale, doit faire face à des concurrents bénéficiant d'économies d'échelle importantes.`
+                reponse: `OPPORTUNITÉ : La tendance éco-responsable dans le sport est en pleine expansion (R-A2). Les acheteurs B2B (CSE, clubs) sont de plus en plus sensibles aux critères RSE dans leurs appels d'offres — LABORO peut se différencier sur ce critère face à Sportélia Pro.\n\nMENACE : Le marché est dominé par des acteurs très structurés (Sportélia Pro, Arena Sport Pro) avec des réseaux nationaux et des prix compétitifs. LABORO, entreprise locale, doit faire face à des concurrents bénéficiant d'économies d'échelle importantes.`
               }
             },
             {
@@ -87,7 +87,7 @@ Vous êtes commercial(e) au sein de LABORO depuis quelques mois. Nina Chevalier,
               ressources: ['R-A7'],
               points: 3,
               corrige: {
-                reponse: `CIBLES SÉLECTIONNÉES (budget sport > 3 000 € HT, département 91) :\n\n• CSE Safran Massy — Budget 8 500 € — Massy (91) ✅\n• CSE PSA Stellantis Évry — Budget 6 200 € — Évry (91) ✅\n• AS Courcouronnes Football — Budget 4 100 € — Courcouronnes (91) ✅\n• Mairie de Ris-Orangis — Budget 5 800 € — Ris-Orangis (91) ✅\n• Club Athlétisme Corbeil-Essonnes — Budget 3 400 € — Corbeil (91) ✅\n\nEXCLUS :\n• AS Longjumeau Basket — Budget 1 800 € — sous le seuil\n• CSE Amazon Brétigny — Brétigny (91) mais budget 2 200 € — sous le seuil\n\nJUSTIFICATION : les 5 cibles sélectionnées répondent aux deux critères (91 + budget > 3 000 €). Elles représentent le potentiel commercial le plus immédiat pour LABORO.`
+                reponse: `CIBLES SÉLECTIONNÉES (budget sport > 3 000 € HT, département 91) :\n\n• CSE Propulsia Massy — Budget 8 500 € — Massy (91) ✅\n• CSE Méridia Automobile Évry — Budget 6 200 € — Évry (91) ✅\n• AS Courcouronnes Football — Budget 4 100 € — Courcouronnes (91) ✅\n• Mairie de Ris-Orangis — Budget 5 800 € — Ris-Orangis (91) ✅\n• Club Athlétisme Corbeil-Essonnes — Budget 3 400 € — Corbeil (91) ✅\n\nEXCLUS :\n• AS Longjumeau Basket — Budget 1 800 € — sous le seuil\n• CSE Logiflux Brétigny — Brétigny (91) mais budget 2 200 € — sous le seuil\n\nJUSTIFICATION : les 5 cibles sélectionnées répondent aux deux critères (91 + budget > 3 000 €). Elles représentent le potentiel commercial le plus immédiat pour LABORO.`
               }
             },
             {
@@ -231,7 +231,7 @@ Vous êtes commercial(e) au sein de LABORO depuis quelques mois. Nina Chevalier,
     'R-A2': {
       titre: 'Le marché du sport éco-responsable en France',
       type: 'texte',
-      data: `Le sport éco-responsable connaît une croissance de 14% par an depuis 2020. Les acheteurs institutionnels (CSE, mairies, associations) intègrent désormais des critères environnementaux dans 62% de leurs appels d'offres sport (source : Observatoire du Sport Responsable 2023).\n\nLes principaux acteurs du marché (Sportélia, Intersport, Go Sport) proposent désormais leurs propres gammes "green", intensifiant la concurrence. Cependant, la demande de proximité et de conseil personnalisé reste un levier non exploité par les grandes enseignes.\n\nLe marché des équipements sport B2B en Essonne est estimé à 8–12 millions d'euros par an.\n\nSource : Étude FFF Sport & Responsabilité 2023`
+      data: `Le sport éco-responsable connaît une croissance de 14% par an depuis 2020. Les acheteurs institutionnels (CSE, mairies, associations) intègrent désormais des critères environnementaux dans 62% de leurs appels d'offres sport (source : Observatoire du Sport Responsable 2023).\n\nLes principaux acteurs du marché (Sportélia, Arena Sport, Sport Avenue) proposent désormais leurs propres gammes "green", intensifiant la concurrence. Cependant, la demande de proximité et de conseil personnalisé reste un levier non exploité par les grandes enseignes.\n\nLe marché des équipements sport B2B en Essonne est estimé à 8–12 millions d'euros par an.\n\nSource : Étude FFF Sport & Responsabilité 2023`
     },
     'R-A3': {
       titre: 'Caractéristiques et engagements de la gamme EcoPerf',
@@ -288,13 +288,13 @@ Vous êtes commercial(e) au sein de LABORO depuis quelques mois. Nina Chevalier,
       data: {
         headers: ['Structure', 'Type', 'Code postal', 'Ville', 'Contact', 'Budget sport HT/an'],
         rows: [
-          ['CSE Safran Massy', 'CSE', '91300', 'Massy', 'M. Bertrand', '8 500 €'],
-          ['CSE PSA Stellantis Évry', 'CSE', '91000', 'Évry', 'Mme Dupont', '6 200 €'],
+          ['CSE Propulsia Massy', 'CSE', '91300', 'Massy', 'M. Bertrand', '8 500 €'],
+          ['CSE Méridia Automobile Évry', 'CSE', '91000', 'Évry', 'Mme Dupont', '6 200 €'],
           ['AS Courcouronnes Football', 'Club', '91080', 'Courcouronnes', 'M. Faure', '4 100 €'],
           ['Mairie de Ris-Orangis', 'Collectivité', '91130', 'Ris-Orangis', 'Mme Laurent', '5 800 €'],
           ['Club Athlétisme Corbeil', 'Club', '91100', 'Corbeil-Essonnes', 'M. Simon', '3 400 €'],
           ['AS Longjumeau Basket', 'Club', '91160', 'Longjumeau', 'M. Petit', '1 800 €'],
-          ['CSE Amazon Brétigny', 'CSE', '91220', 'Brétigny', 'Mme Garcia', '2 200 €'],
+          ['CSE Logiflux Brétigny', 'CSE', '91220', 'Brétigny', 'Mme Garcia', '2 200 €'],
           ['AS Viry-Châtillon Natation', 'Club', '91170', 'Viry-Châtillon', 'M. Moreau', '2 900 €']
         ]
       }

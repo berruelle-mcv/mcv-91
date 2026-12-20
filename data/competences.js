@@ -246,7 +246,7 @@ Client pressé, besoin mal défini au départ, produit demandé indisponible en 
 <p>C'est surveiller régulièrement ce qui se passe autour de toi : tes concurrents, les nouveaux produits, les attentes clients, les tendances du marché. Sans veille, tu découvres les mauvaises nouvelles trop tard — un concurrent a baissé ses prix depuis un mois et tu ne le savais pas.</p>
 <p><strong>Les 4 types de veille chez LABORO :</strong></p>
 <ul>
-<li><strong>Veille concurrentielle</strong> — Surveiller SportRun Évry, Sportélia, Go Sport. Leurs prix, leurs promos, leurs nouveautés.</li>
+<li><strong>Veille concurrentielle</strong> — Surveiller SportRun Évry, Sportélia, Sport Avenue. Leurs prix, leurs promos, leurs nouveautés.</li>
 <li><strong>Veille produit</strong> — Suivre les nouvelles sorties des grandes marques du secteur. Catalogues fournisseurs, salons pro.</li>
 <li><strong>Veille client</strong> — Écouter les avis Google, les retours en magasin, les questions posées. Comprendre ce qui manque.</li>
 <li><strong>Veille réglementaire</strong> — Suivre les changements de loi (garanties, étiquetage, RGPD).</li>
@@ -263,7 +263,7 @@ Nina Chevalier consulte le site de Sportélia chaque lundi matin. Elle note les 
   <text x="92" y="64" text-anchor="middle" font-size="22">🏁</text>
   <text x="92" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">CONCURRENTIELLE</text>
   <text x="92" y="97" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,.8)">SportRun, Sportélia</text>
-  <text x="92" y="110" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,.8)">Go Sport, Intersport</text>
+  <text x="92" y="110" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,.8)">Sport Avenue, Arena Sport</text>
   <text x="92" y="126" text-anchor="middle" font-size="8" fill="#63B3ED">Prix · Promos · Nouveautés</text>
   <text x="92" y="140" text-anchor="middle" font-size="8" fill="#63B3ED">Chaque lundi matin</text>
   <rect x="178" y="38" width="155" height="118" rx="10" fill="#2D5282"/>
@@ -639,7 +639,7 @@ Mme Konaté passe commande le mercredi en fin de journée. Elle a besoin des bal
 <ul><li><strong>Enregistrer</strong> — Tous les détails dans LABORO Connect immédiatement : référence, produit, quantité, délai, mode de livraison, contact client.</li><li><strong>Vérifier la disponibilité</strong> — Si rupture partielle ou totale, contacter le client AVANT qu'il s'inquiète. Proposer une alternative.</li><li><strong>Suivre l'acheminement</strong> — Transmettre le numéro de suivi transporteur par SMS ou mail dès expédition. Le transporteur partenaire fournit un lien de suivi.</li><li><strong>Anticiper les retards</strong> — C'est la règle d'or LABORO : contacter le client AVANT qu'il appelle. Un retard annoncé proactivement est presque toujours pardonné.</li><li><strong>Confirmer la réception</strong> — Appel ou mail de suivi J+2 = opportunité de fidélisation et de vente additionnelle.</li></ul>
 <p><strong>Calculs utiles :</strong></p>
 <ul><li>Délai de livraison = date de commande + délai fournisseur + délai transport</li><li>Stock d'alerte = ventes journalières × délai de réassort en jours</li><li>Taux de livraison dans les délais = (livraisons à temps ÷ total livraisons) × 100</li></ul>
-<div class="res-ex"><div class="res-ex-l">Exemple LABORO — Commande d'un lycée</div>Commande de 30 T-shirts techniques pour le Lycée Blaise Pascal d'Orsay (stock 18 unités). Rupture partielle détectée → appel immédiat à Mme Roussel → proposition : livraison partielle J+2 + solde J+10. Client satisfait de la transparence.</div>
+<div class="res-ex"><div class="res-ex-l">Exemple LABORO — Commande d'un lycée</div>Commande de 30 T-shirts techniques pour le Lycée du Val-d’Yvette à Orsay (stock 18 unités). Rupture partielle détectée → appel immédiat à Mme Roussel → proposition : livraison partielle J+2 + solde J+10. Client satisfait de la transparence.</div>
 </div>
 <!-- notions -->
 <div class="res-section">
@@ -1461,7 +1461,7 @@ Mme Torres achète pour 89 €. À la caisse : "Vous avez une carte LABORO PRO ?
 <p><strong>Segmentation clients :</strong> clients actifs (achat &lt;6 mois) · clients dormants (6-18 mois) · clients perdus (&gt;18 mois). Actions différentes selon segment.</p>
 <p><strong>La vente au rebond :</strong> c'est saisir une opportunité commerciale qui se présente de façon inattendue, au détour d'un autre échange — sans que ce soit l'objet initial du contact.</p>
 <div class="res-ex"><div class="res-ex-l">Exemple — vente au rebond LABORO</div>
-Lors d'une livraison, Laurent Bouchard, responsable du CSE Thales Massy, discute maillots floqués avec Nina et laisse échapper : "En fait il nous faudrait aussi des tapis de yoga pour la salle de sport du CSE." Nina rebondit aussitôt : "On peut justement vous faire une offre groupée maillots + tapis avec une remise sur le volume — je vous envoie un devis dès demain ?"
+Lors d'une livraison, Laurent Bouchard, responsable du CSE Altéris Massy, discute maillots floqués avec Nina et laisse échapper : "En fait il nous faudrait aussi des tapis de yoga pour la salle de sport du CSE." Nina rebondit aussitôt : "On peut justement vous faire une offre groupée maillots + tapis avec une remise sur le volume — je vous envoie un devis dès demain ?"
 </div>
 </div>
 <!-- notions -->
@@ -2523,8 +2523,8 @@ RDV lundi avec M. Kowalski (club basket). Mardi : devis envoyé (15 maillots + s
 <li><strong>Au-delà de J+20 sans réponse</strong> — Qualifier le statut dans LABORO Connect : perdu, en veille, ou à réactiver</li>
 </ul>
 <p><strong>Indicateurs de suivi :</strong> taux de relance = prospects relancés ÷ devis envoyés × 100 (objectif 100 %) · taux de transformation devis-contrat = contrats signés ÷ devis envoyés × 100 (objectif LABORO &gt; 30 %) · délai moyen de signature.</p>
-<div class="res-ex"><div class="res-ex-l">Exemple — relance CSE Thales J+10</div>
-"Bonjour Laurent, je reviens vers vous suite à notre échange du [date]. Nous venons de livrer une commande textile pour le CSE Air France Orly dans le même contexte — leur retour est très positif sur nos délais. Seriez-vous disponible 10 min cette semaine ?" → Résultat : rappel reçu le lendemain, devis accepté sous 48 h.
+<div class="res-ex"><div class="res-ex-l">Exemple — relance CSE Altéris J+10</div>
+"Bonjour Laurent, je reviens vers vous suite à notre échange du [date]. Nous venons de livrer une commande textile pour le CSE Aéronav Orly dans le même contexte — leur retour est très positif sur nos délais. Seriez-vous disponible 10 min cette semaine ?" → Résultat : rappel reçu le lendemain, devis accepté sous 48 h.
 </div>
 </div>
 <!-- notions -->
@@ -2555,7 +2555,7 @@ ROI = (18 000 − 600) ÷ 600 × 100 = <strong>2 900 %</strong>. Chaque euro inv
 </div>
 <p><strong>Appliquer la loi de Pareto (règle des 80/20)</strong> à un portefeuille : environ 80 % du CA provient souvent de 20 % des clients. Étapes : classer les clients du CA le plus élevé au plus faible → repérer ceux qui représentent ~80 % du CA cumulé → adapter le suivi (les comptes prioritaires méritent un suivi rapproché en cas de temps limité, sans pour autant abandonner les autres).</p>
 <div class="res-ex"><div class="res-ex-l">Exemple — portefeuille B2B LABORO</div>
-Sur 5 comptes B2B (PSA 22 400 € · Thales 18 700 € · Mairie 14 800 € · AS Évry 9 200 € · Club Trail 3 200 € = 68 300 €/an), CSE PSA Stellantis et CSE Thales Massy font 41 100 €, soit 60,2 % du CA du portefeuille. En cas de charge de travail élevée, ce sont ces deux comptes qu'il faut prioriser — sans pour autant délaisser un compte plus petit comme Club Trail Forêt de Sénart.
+Sur 5 comptes B2B (Méridia 22 400 € · Altéris 18 700 € · Mairie 14 800 € · AS Évry 9 200 € · Club Trail 3 200 € = 68 300 €/an), CSE Méridia Automobile et CSE Altéris Massy font 41 100 €, soit 60,2 % du CA du portefeuille. En cas de charge de travail élevée, ce sont ces deux comptes qu'il faut prioriser — sans pour autant délaisser un compte plus petit comme Club Trail Forêt de Sénart.
 </div>
 <p><strong>Réflexivité :</strong> la question réflexive de la mission te demande de revenir sur ton arbitrage de priorisation — par exemple : qu'aurais-tu risqué si tu avais traité tous les comptes à égalité de temps, sans tenir compte du poids de chacun dans le CA ? Ce n'est pas un résumé du calcul de ROI ou du classement Pareto, c'est un vrai retour critique sur ta méthode de priorisation.</p>
 </div>

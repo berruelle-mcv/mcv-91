@@ -608,9 +608,9 @@ Object.assign(SAYNETES_MISSIONS, {
     "fin|À toi : analyse les résultats et ajuste l'opération."
   ] },
 
-"M041": { titre: "Rendez-vous chez ArianeGroup Massy", decor: "bureau", a: P_NINA, b: P_TOI,
+"M041": { titre: "Rendez-vous chez Orbitec Massy", decor: "bureau", a: P_NINA, b: P_TOI,
   lignes: [
-    "n|Tu as décroché un rendez-vous stratégique avec le CSE d'ArianeGroup Massy.",
+    "n|Tu as décroché un rendez-vous stratégique avec le CSE d'Orbitec Massy.",
     "a|28 000 euros hors taxes par an de budget sport : c'est le prospect le plus important de l'opération.",
     "a|Je compte sur toi.",
     "fin|À toi : prépare ta proposition."
@@ -699,10 +699,10 @@ Object.assign(SAYNETES_MISSIONS, {
     "fin|À toi : analyse le bilan et propose tes ajustements."
   ] },
 
-"M085": { titre: "Le CSE de Thales Palaiseau attend ta proposition", decor: "bureau", a: P_PASCAL, b: P_TOI,
+"M085": { titre: "Le CSE de Altéris Palaiseau attend ta proposition", decor: "bureau", a: P_PASCAL, b: P_TOI,
   lignes: [
     "n|Bureau de la direction, mardi matin.",
-    "a|Claire Ferreira, responsable du CSE de Thales Palaiseau, attend ta proposition définitive vendredi.",
+    "a|Claire Ferreira, responsable du CSE de Altéris Palaiseau, attend ta proposition définitive vendredi.",
     "a|C'est le rendez-vous le plus important du trimestre : je compte sur toi pour décrocher ce CSE.",
     "fin|À toi : construis et défends ta proposition."
   ] },
@@ -715,17 +715,17 @@ Object.assign(SAYNETES_MISSIONS, {
     "fin|À toi : analyse tes résultats de prospection."
   ] },
 
-"M087": { titre: "Isabelle Faure appelle", decor: "telephone", a: P_TOI, b: sayClient("Mme Faure", "CSE PSA Stellantis Évry", "f", "#0369A1"),
+"M087": { titre: "Isabelle Faure appelle", decor: "telephone", a: P_TOI, b: sayClient("Mme Faure", "CSE Méridia Automobile Évry", "f", "#0369A1"),
   lignes: [
     "n|Personne d'autre n'est au bureau. Nina Chevalier est en déplacement. Le téléphone sonne.",
-    "b|Isabelle Faure, responsable du CSE PSA Stellantis Évry. Nous avons un problème avec votre livraison.",
+    "b|Isabelle Faure, responsable du CSE Méridia Automobile Évry. Nous avons un problème avec votre livraison.",
     "n|Tu as 2 heures pour trouver une solution et la rappeler.",
     "fin|À toi : trouve une solution pour Mme Faure dans les 2 heures."
   ],
-  pvoc: { titre: "30 vestes avec le mauvais logo", decor: "telephone", a: P_TOI, b: sayClient("Mme Faure", "CSE PSA Stellantis Évry", "f", "#0369A1"),
+  pvoc: { titre: "30 vestes avec le mauvais logo", decor: "telephone", a: P_TOI, b: sayClient("Mme Faure", "CSE Méridia Automobile Évry", "f", "#0369A1"),
     lignes: [
       "n|Nina Chevalier est en déplacement. Le téléphone sonne.",
-      "b|Isabelle Faure, CSE PSA Stellantis Évry. Les 30 vestes softshell que vous avez livrées portent le mauvais logo !",
+      "b|Isabelle Faure, CSE Méridia Automobile Évry. Les 30 vestes softshell que vous avez livrées portent le mauvais logo !",
       "b|Notre événement a lieu dans 48 heures.",
       "fin|À toi : gère la crise à distance, avec l'atelier de broderie."
     ] } },

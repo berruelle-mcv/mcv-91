@@ -76,7 +76,7 @@ const RES_ANIMEES = {
   "C1.1-1": [
     { type: "etapes", titre: "Les 4 types de veille chez LABORO", voix: true,
       etapes: [
-        { ico: "🏁", k: "Concurrentielle", s: "Prix, promos et nouveautés de SportRun, Sportélia, Go Sport" },
+        { ico: "🏁", k: "Concurrentielle", s: "Prix, promos et nouveautés de SportRun, Sportélia, Sport Avenue" },
         { ico: "📦", k: "Produit", s: "Nouveaux catalogues, salons pro, fournisseurs" },
         { ico: "👥", k: "Client", s: "Avis Google, questions en magasin, réclamations" },
         { ico: "⚖️", k: "Réglementaire", s: "Garanties, étiquetage, RGPD" }
