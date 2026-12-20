@@ -244,7 +244,7 @@ function renderCCFDashboard(){
     + '<div class="u-label-sm">Missions validées</div></div>'
     + '<div style="background:var(--bc,var(--th-fond));border-radius:8px;padding:10px 14px;text-align:center">'
     + '<div style="font-size:20px;font-weight:800;color:var(--bl)">' + comps.length + '</div>'
-    + '<div class="u-label-sm">Compétences acquises</div></div>'
+    + '<div class="u-label-sm">Compétences ' + libellesDegres()[3] + ' ou ' + libellesDegres()[4] + '</div></div>'
     + '</div>';
 }
 
@@ -506,7 +506,7 @@ function renderIndicateurs(){
     {label:'Missions complétées', value:done.length, total:totalMissions, icon:'✅', color:'var(--th-principal)', bg:'var(--th-fond)'},
     {label:'À corriger', value:aCorriger.length, total:null, icon:'✏️', color:'#C2410C', bg:'#FFEDD5'},
     {label:'Moyenne générale', value:avg+'', total:null, unit:'/20', icon:'📊', color:'#D97706', bg:'#FEF3C7'},
-    {label:'Compétences acquises', value:compsAcquis, total:COMP.length, icon:'⭐', color:'#7B2FBE', bg:'#EDE9FE'},
+    {label:'Compétences '+libellesDegres()[3]+' ou '+libellesDegres()[4], value:compsAcquis, total:COMP.length, icon:'⭐', color:'#7B2FBE', bg:'#EDE9FE'},
   ];
   el.innerHTML = '<div class="u-grid-2">'
     + kpis.map(function(k){

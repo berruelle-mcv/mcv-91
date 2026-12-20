@@ -282,7 +282,7 @@ function autoSaveRep(mid,qid,el){
 // Règles :
 //  • mission validée → plus de soumission possible
 //  • mission "à examiner" (= note sous le seuil de validation de la classe,
-//    11 par défaut, fixé par le serveur) → l'élève peut corriger ses réponses
+//    10 par défaut, réglé classe par classe sur le serveur) → l'élève peut corriger ses réponses
 //    et soumettre une 2e (et dernière) fois
 //  • "Effacer mes réponses" n'existe que pour un brouillon jamais soumis :
 //    une mission déjà corrigée est enregistrée sur le serveur, l'effacer
@@ -502,7 +502,7 @@ const PALIER_EXPERT = 3; // palier minimal d'une mission pour le degré Expert
 //   4 Expert     : Averti + une mission validée ≥ 15 au palier 3 ou au-dessus — MÊME règle pour tous
 //                  les niveaux et toutes les plateformes (décision de Pascal, 19/12/2026) : une 2nde sans
 //                  mission « défi » de palier 3 plafonne à Averti ; l'ajout de telles missions ouvre Expert.
-// « validée » = statut done (seuil de la classe, 11 par défaut, ou validation de l'enseignant).
+// « validée » = statut done (seuil de la classe, 10 par défaut, ou validation de l'enseignant).
 // Avant le 19/12/2026 : Découverte / En progression / Acquis / Maîtrisé, comptés surtout sur les paliers.
 function calcNiveauComp(compCode, ud){
   const missions = MISSIONS.filter(function(m){

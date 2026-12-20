@@ -5,6 +5,10 @@
 
 let ELEVES_SERVEUR = [];
 let SELECTED_ELEVE = null;
+// Classe affichée dans la Vue classe, le Bilan, le relevé et les groupes ('' = toutes les classes).
+// Déclarée ici le 20/12/2026 : elle n'était déclarée nulle part (« classeFiltre is not defined »
+// si la Vue classe s'affichait avant qu'une classe ait été choisie).
+var classeFiltre = '';
 
 async function renderClasse(){
   const token = localStorage.getItem('laboro_token');
