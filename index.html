@@ -916,15 +916,7 @@ function vtVue(btn,nom){
                 </div>
                 <div id="mod-msg" style="font-size:11px;min-height:14px"></div>
               </div>
-              <button onclick="ouvrirObservations()" style="padding:8px;background:none;border:.5px solid var(--gb);border-radius:6px;cursor:pointer;font-size:12px;color:var(--gm);font-weight:600;text-align:left">🗒 Observations (visibles des enseignants)</button>
-              <div id="obs-panel" style="display:none;flex-direction:column;gap:6px;padding:6px;background:var(--gc);border-radius:6px">
-                <textarea id="obs-texte" rows="4" placeholder="Points forts, axes de progression, suivi…" style="width:100%;padding:6px 8px;border:.5px solid var(--gb);border-radius:6px;font-size:12px;box-sizing:border-box;font-family:inherit"></textarea>
-                <div style="display:flex;gap:6px">
-                  <button onclick="enregistrerObservations()" style="flex:1;padding:6px 10px;background:var(--bl);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700">Enregistrer</button>
-                  <button onclick="document.getElementById('obs-panel').style.display='none'" style="padding:6px 8px;background:none;border:.5px solid var(--gb);border-radius:6px;cursor:pointer;font-size:12px">✕</button>
-                </div>
-                <div id="obs-msg" style="font-size:11px;min-height:14px"></div>
-              </div>
+              <!-- 21/12/2026 (RGPD) : champ « Observations » retiré (inutilisé ; risque de données personnelles en texte libre) -->
               <button onclick="ouvrirAnnulationCopies()" style="padding:8px;background:none;border:.5px solid var(--am);border-radius:6px;cursor:pointer;font-size:12px;color:var(--am);font-weight:600;text-align:left">🧹 Réinitialiser certaines missions</button>
               <button onclick="reinitialiserEleve()" style="padding:8px;background:none;border:.5px solid var(--am);border-radius:6px;cursor:pointer;font-size:12px;color:var(--am);font-weight:600;text-align:left">🔄 Réinitialiser toutes les missions</button>
               <button onclick="supprimerEleve()" style="padding:8px;background:none;border:.5px solid var(--rg);border-radius:6px;cursor:pointer;font-size:12px;color:var(--rg);font-weight:600;text-align:left">🗑 Supprimer cet élève</button>
@@ -1082,7 +1074,7 @@ function vtVue(btn,nom){
 <script src="js/catalogue.js?v=20261221a"></script>
 <script src="js/clients.js?v=20260927"></script>
 <script src="js/teacher.js?v=20261219a"></script>
-<script src="js/classe-serveur.js?v=20261220b"></script>
+<script src="js/classe-serveur.js?v=20261221b"></script>
 <script src="js/releve-notes.js?v=20261015codes"></script>
 <script src="js/groupes.js?v=20260927"></script>
 <script src="js/dashboard-enseignant.js?v=20261218n"></script>
